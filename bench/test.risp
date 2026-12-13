@@ -1,0 +1,24 @@
+(import "check.risp" ns-per-call median-seven parse-limit check-limit)
+
+(def test-units () () Bool
+  (match-result (ns-per-call "1000000 12500000\n")
+    (ok ns (f64-equal ns 12.5))
+    (err message #f)))
+
+(def test-outliers () () Bool
+  (f64-equal (median-seven (list F64 3.0 100.0 2.0 1.0 5.0 4.0 9.0)) 4.0))
+
+(def test-invalid-counter () () Bool
+  (match-result (ns-per-call "0 100")
+    (ok ns #f) (err message #t)))
+
+(def test-invalid-limit () () Bool
+  (match-result (parse-limit "inf")
+    (ok n #f) (err message #t)))
+
+(def test-limit-inclusive () () (Result Unit)
+  (check-limit "256" 10.0 10.0))
+
+(def test-regression () () Bool
+  (match-result (check-limit "512" 10.01 10.0)
+    (ok done #f) (err message #t)))

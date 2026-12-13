@@ -1,0 +1,6 @@
+name = "areion"
+version = "0.1.0"
+defaultTargets = ["Areion"]
+
+[[lean_lib]]
+name = "Areion"

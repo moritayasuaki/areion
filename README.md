@@ -1,0 +1,121 @@
+# Areion
+
+Assembly implementations of the **Areion-256** and **Areion-512** permutations
+from [Isobe et al., IACR ePrint 2023/794](https://eprint.iacr.org/2023/794).
+Lean checks the CPU register programs and generates the assembly from those
+same programs. [Risp](https://github.com/moritayasuaki/risp) runs timing
+probes and checks optional performance limits.
+
+**Research software.** These are public, invertible permutations. Anyone can
+reverse their output. They provide no confidentiality or authentication on
+their own. The hash, key-wrapping and AEAD constructions in section 4 are
+outside this implementation. All backends are unaudited. The GPU kernels use
+data-dependent table lookups and must only process public test inputs.
+
+## Targets
+
+| Target | Requirements | Directions | Validation |
+| --- | --- | --- | --- |
+| Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4 |
+| x86-64 | AES-NI, System V ABI or macOS | Both | QEMU |
+| RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
+| WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
+| AMD GPU | CDNA 2, gfx90a, wave64 | Forward | Assembled, linked, round loops simulated |
+| NVIDIA GPU | Ampere, sm_80, PTX 7.0 | Forward | Assembled with ptxas, round loops simulated |
+
+No physical GPU run has been verified. The CPU build selects one target,
+with no runtime feature detection. Check hardware support before calling it.
+The WebAssembly module offers a separate path for SIMD runtimes on machines
+without hardware AES. Actual coverage depends on the devices and runtimes.
+
+## Build and use
+
+On a supported CPU, GNU Make, a C11 compiler, an assembler and `ar` are
+sufficient. The CPU permutation routines are entirely assembly. C provides
+the interface, tests and clock probe.
+
+```sh
+make test
+```
+
+This builds `build/<arch>/libareion.a` and runs the test suite. Include
+[areion.h](include/areion.h) and link the archive. For example, on Apple Silicon
+link with `cc -Iinclude example.c build/arm64/libareion.a`.
+
+```c
+#include <string.h>
+#include "areion.h"
+
+int main(void) {
+    uint8_t input[32] = {0}, state[32];
+    areion256(state, input);
+    areion256_inverse(state, state);
+    return memcmp(input, state, sizeof input) != 0;
+}
+```
+
+The destination comes first. Supply exactly one complete readable state and
+space for a complete writable state, 32 or 64 bytes. Buffers may be unaligned,
+identical, partially overlapping or disjoint. The 512-bit entry points are
+`areion512` and `areion512_inverse`. The WebAssembly exports take the same
+arguments as byte offsets into `memory`. See the [GPU guide](gpu/README.md)
+for kernel generation, launch constraints and device tests.
+
+## Check the implementation
+
+| Command | Additional tools | What it checks |
+| --- | --- | --- |
+| `make test` | None | Published vectors, all byte overlaps, canary bytes and deterministic round trips |
+| `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
+| `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
+| `make test-gpu` | Python 3.9+ | Generate both GPU assembly files and simulate their round loops |
+| `make test-risp` | Risp | Parser, median and threshold behavior |
+| `make verify` | All of the above | All checks on the current host |
+
+Use `make regen` after changing [the register programs](Areion/Program.lean)
+or [the emitter](Emit.lean). The build pins Lean in `lean-toolchain` and
+requires no third-party Lean packages. The test vectors come from
+[Appendix B.1–B.2 of the paper](https://eprint.iacr.org/2023/794.pdf#page=47)
+and also appear in [draft-sakemi-areion-01](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).
+Independent development checks used the
+[GMO reference implementation](https://github.com/gmo-ierae/low-latency-crypto-areion/tree/acb39e182c1af215f2421ca2f88f5e8cf9ddcf13).
+
+### What Lean proves
+
+* [AES](Areion/AES.lean) defines byte substitution over GF(2⁸), row shifts
+  and column mixing, with proofs of both inverse directions.
+* [Spec](Areion/Spec.lean) defines the rounds and proves that following
+  either permutation by its inverse, in either order, restores every input.
+* [Proof](Areion/Proof.lean) interprets each CPU register schedule and
+  proves agreement with the specification for every input, width, direction
+  and CPU. The proof includes register rotation and round-key order.
+* [Safety](Areion/Safety.lean) proves the transfer plans touch exactly one
+  state's bytes. A snapshot followed by writes preserves every byte outside
+  the destination, including when the source and destination overlap.
+* [Portable](Areion/Portable.lean) proves the factored WebAssembly round
+  equations and key order, and the GPU table rotation and XOR identity.
+
+The model assumes valid, non-wrapping buffers, the stated calling convention,
+and the specified AES instruction semantics. It trusts the text emitter,
+assembler, linker and execution environment. The proofs do not cover object
+code, the full WebAssembly or GPU programs, timing leakage or cryptographic
+security. [Audit.lean](Audit.lean) rejects unexpected axioms in the main results.
+
+## Measure performance
+
+Install the [Risp interpreter](https://github.com/moritayasuaki/risp) and
+put `risp` on PATH. The first command below installs the revision used in CI.
+
+```sh
+cargo install --locked --git https://github.com/moritayasuaki/risp --rev 5325c27771397a5d4dabbac9db8e749988c95fa0 risp-interpreter
+make bench
+```
+
+The Risp checker takes the median of seven independent samples per width.
+Each CPU sample warms up for 4,096 calls and times one million dependent,
+in-place forward permutations using a monotonic clock. The output reports
+nanoseconds per call and decimal MB/s. Compare measurements on the same
+machine under similar load. For a regression check, set two upper limits in
+nanoseconds, 256 first and 512 second. For example,
+`make bench BENCH_LIMITS="40 50"` fails if either median exceeds its limit.
+Those numbers are examples, not portable targets.

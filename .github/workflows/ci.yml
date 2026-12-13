@@ -1,0 +1,45 @@
+name: Verify Areion
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: make test
+
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: "false"
+      - run: make check-asm
+
+  portable:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y wabt clang-18 gcc-riscv64-linux-gnu qemu-user
+      - run: make test-wasm test-gpu
+      - name: Run RV64 vector AES under QEMU
+        run: |
+          mkdir -p build/riscv64
+          clang-18 --target=riscv64-linux-gnu -march=rv64gcv_zvkned -c asm/riscv64.S -o build/riscv64/areion.o
+          riscv64-linux-gnu-gcc -static -O2 -Iinclude tests/test.c build/riscv64/areion.o -o build/riscv64/test
+          qemu-riscv64 -cpu rv64,v=true,vlen=128,zvkned=true build/riscv64/test
+
+  risp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: cargo install --locked --git https://github.com/moritayasuaki/risp --rev 5325c27771397a5d4dabbac9db8e749988c95fa0 risp-interpreter
+      - run: make bench

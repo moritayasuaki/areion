@@ -1,0 +1,68 @@
+;; risp bench/check.risp ./build/probe [max-ns-256 max-ns-512]
+;; Each probe reports the number of chained calls and total nanoseconds.
+(def positive-int () ((s String)) (Result I64)
+  (begin
+    (let-ok n (from-checked (parse-i64 s) "invalid probe counter"))
+    (if (i64-gt n +0) (ok n) (err I64 "expected a positive probe counter"))))
+
+(def ns-per-call () ((output String)) (Result F64)
+  (begin
+    (let fields (string-split (string-trim output) " "))
+    (if (i64-equal (u32-to-i64 (list-len fields)) +2)
+      (begin
+        (let-ok calls (positive-int (list-get-or fields 0 "")))
+        (let-ok ns (positive-int (list-get-or fields 1 "")))
+        (ok (f64-div (i64-to-f64 ns) (i64-to-f64 calls))))
+      (err F64 "expected two probe counters"))))
+
+(def median-seven () ((samples (List F64))) F64
+  (list-get-or (list-sort samples) 3 0.0))
+
+(def measure () ((probe String) (bits String) (samples (List F64))) (Result F64)
+  (if (i64-equal (u32-to-i64 (list-len samples)) +7)
+    (ok (median-seven samples))
+    (begin
+      (let-ok child (try-run-process-with (string-concat probe "")
+          (list String (string-concat bits "")) "" (map-empty String) 10000))
+      (if (is-zero (field child 0))
+        (begin
+          (let-ok sample (ns-per-call (field (field child 1) 0)))
+          (measure probe bits (list-push samples sample)))
+        (err F64 (string-join (list String "probe failed with exit code "
+            (format-u32 (field child 0)) " " (field (field child 1) 1)) ""))))))
+
+(def parse-limit () ((s String)) (Result F64)
+  (begin
+    (let-ok n (from-checked (parse-f64 s) "invalid ns/call limit"))
+    (if (if (f64-is-finite n) (f64-gt n 0.0) #f)
+      (ok n) (err F64 "expected a finite positive ns/call limit"))))
+
+(def report () ((bits String) (bytes F64) (ns F64)) (Result Unit)
+  (begin
+    (let-ok mbps (from-checked (f64-to-i64 (f64-div (f64-mul bytes 1000.0) ns))
+        "probe throughput out of range"))
+    (ok (print (string-join (list String "Areion-" bits "  " (format-f64 ns)
+        " ns/call  " (format-i64 mbps) " MB/s") "")))))
+
+(def check-limit () ((bits String) (ns F64) (limit F64)) (Result Unit)
+  (if (f64-le ns limit) (ok (unit))
+    (err Unit (string-join (list String "Areion-" bits " exceeded "
+        (format-f64 limit) " ns/call") ""))))
+
+(def main () ((args (List String))) (Result Unit)
+  (begin
+    (let count (u32-to-i64 (list-len args)))
+    (let check (i64-equal count +3))
+    (let-ok valid (if (if check #t (i64-equal count +1)) (ok (unit))
+        (err Unit "Usage: risp bench/check.risp PROBE [MAX_NS_256 MAX_NS_512]")))
+    (let-ok small-limit (if check (parse-limit (list-get-or args 1 "")) (ok 0.0)))
+    (let-ok large-limit (if check (parse-limit (list-get-or args 2 "")) (ok 0.0)))
+    (let-ok small (measure (list-get-or args 0 "") "256" (list F64)))
+    (let-ok large (measure (list-get-or args 0 "") "512" (list F64)))
+    (let-ok first (report "256" 32.0 small))
+    (let-ok second (report "512" 64.0 large))
+    (if check
+      (begin
+        (let-ok fits (check-limit "256" small small-limit))
+        (check-limit "512" large large-limit))
+      (ok (unit)))))
