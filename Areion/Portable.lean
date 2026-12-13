@@ -94,12 +94,41 @@ theorem column_correct (x : BitVec 32) : tableColumn x = mixColumn x := by
   simp only [pack, BitVec.xor_append]
   repeat' first | ac_rfl | congr 1
 
-/-- The four GPU lookup results for each column have already undergone
-SubBytes and ShiftRows. Their rotated XORs implement concrete MixColumns. -/
-theorem table_correct (x : Block) :
-    tableColumn (x.extractLsb' 96 32) ++ tableColumn (x.extractLsb' 64 32) ++
-    tableColumn (x.extractLsb' 32 32) ++ tableColumn (x.extractLsb' 0 32) = mix x := by
-  simp only [column_correct]
+def onColumns (f : BitVec 32 → BitVec 32) (x : Block) : Block :=
+  f (x.extractLsb' 96 32) ++ f (x.extractLsb' 64 32) ++
+  f (x.extractLsb' 32 32) ++ f (x.extractLsb' 0 32)
+
+/-- The input bytes already underwent SubBytes and ShiftRows. -/
+theorem table_correct (x : Block) : onColumns tableColumn x = mix x := by
+  simp only [onColumns, column_correct]
+  rfl
+
+-- The generator also packs the unmixed byte of each T0 result for AES Last.
+private def lastColumn (x : BitVec 32) : BitVec 32 :=
+  let pick := fun i => (t0 (x.extractLsb' i 8)).extractLsb' 8 8
+  pack (pick 0) (pick 8) (pick 16) (pick 24)
+
+private theorem last_correct (x : Block) : onColumns lastColumn x = x := by
+  simp (disch := decide) only [onColumns, lastColumn, pack, t0_extract,
+    BitVec.extractLsb'_append_extractLsb'_eq_extractLsb', BitVec.extractLsb'_eq_self]
+
+/-- The forward arithmetic in gpu/generate.py, starting each table operation
+from substituted, shifted bytes. The two outputs share their T0 entries. -/
+def gpuStep (w : Width) (s : State) (k : Block) : State :=
+  let full := fun x => onColumns tableColumn (subShift x)
+  let last := fun x => onColumns lastColumn (subShift x)
+  match w with
+  | .w256 => ⟨full (full s.a ^^^ k) ^^^ s.b, last s.a, s.c, s.d⟩
+  | .w512 => ⟨full s.a ^^^ s.b, full (last s.c ^^^ k), full s.c ^^^ s.d, last s.a⟩
+
+theorem gpu_step_correct (w : Width) (s : State) (k : Block) :
+    gpuStep w s k = step w .forward s k := by
+  cases w <;> simp only [gpuStep, table_correct, last_correct, step, BitVec.xor_comm]
+
+theorem gpu_correct (w : Width) (s : State) :
+    (keys w).foldl (gpuStep w) s = spec w .forward s := by
+  rw [show gpuStep w = step w .forward from
+    funext fun t => funext fun k => gpu_step_correct w t k]
   rfl
 
 end Areion.Portable

@@ -92,8 +92,15 @@ Independent development checks used the
 * [Safety](Areion/Safety.lean) proves the transfer plans touch exactly one
   state's bytes. A snapshot followed by writes preserves every byte outside
   the destination, including when the source and destination overlap.
-* [Portable](Areion/Portable.lean) proves the factored WebAssembly round
-  equations and key order, and the GPU table rotation and XOR identity.
+* [EndToEnd](Areion/EndToEnd.lean) combines the CPU register and memory
+  models. Every byte written equals the corresponding specification byte
+  computed from the original little-endian input.
+* [Portable](Areion/Portable.lean) proves that the modeled WebAssembly
+  rounds and GPU forward arithmetic agree with the specification. The GPU
+  proof starts from the AES model's substituted and shifted bytes.
+* [Batch](Areion/Batch.lean) checks GPU grid coverage, the 32-bit thread
+  index, wide offsets, table bounds and separation between output states.
+  It assumes the launch contract and the active-thread guard.
 
 The model assumes valid, non-wrapping buffers, the stated calling convention,
 and the specified AES instruction semantics. It trusts the text emitter,

@@ -6,8 +6,9 @@ permutes one whole state. The assembly generators share their register
 schedule, round constants and AES table. Neither path requires a GPU C compiler.
 
 **Research only.** The AES lookup addresses depend on state bytes. Keep
-secrets out of these kernels. The GPU implementations are outside the Lean
-proofs and the Risp CPU benchmark.
+secrets out of these kernels. Lean checks the [round arithmetic](../Areion/Portable.lean)
+and [batch indexing](../Areion/Batch.lean) under the assumptions below.
+The generator, emitted GPU instructions and device runtime remain unverified.
 
 ## Generate and check
 

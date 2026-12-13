@@ -11,7 +11,11 @@ run_cmd do
       ``Areion.Safety.exact_coverage, ``Areion.Safety.distinct_registers,
       ``Areion.Safety.snapshot_result, ``Areion.Safety.unchanged_outside,
       ``Areion.Portable.wasm_correct, ``Areion.Portable.table_correct,
-      ``Areion.Portable.t0_extract] do
+      ``Areion.Portable.t0_extract, ``Areion.Portable.gpu_correct,
+      ``Areion.bytes_correct, ``Areion.bytes_unchanged_outside,
+      ``Areion.Batch.index_fits, ``Areion.Batch.coverage,
+      ``Areion.Batch.state_bounds, ``Areion.Batch.disjoint,
+      ``Areion.Batch.constant_bounds] do
     let axioms ← collectAxioms decl
     unless axioms.all allowed.contains do
       throwError m!"{decl} uses unexpected axioms: {axioms}"
