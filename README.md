@@ -17,7 +17,7 @@ data-dependent table lookups and must only process public test inputs.
 | Target | Requirements | Directions | Validation |
 | --- | --- | --- | --- |
 | Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4 |
-| x86-64 | AES-NI, System V ABI or macOS | Both | QEMU |
+| x86-64 | AES-NI, System V ABI or macOS | Both | Native Linux CI and QEMU |
 | RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
 | WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
 | AMD GPU | CDNA 2, gfx90a, wave64 | Forward | Assembled, linked, round loops simulated |
@@ -104,7 +104,8 @@ security. [Audit.lean](Audit.lean) rejects unexpected axioms in the main results
 ## Measure performance
 
 Install the [Risp interpreter](https://github.com/moritayasuaki/risp) and
-put `risp` on PATH. The first command below installs the revision used in CI.
+put `risp` on PATH. On Ubuntu install `libcurl4-openssl-dev` and
+`libsqlite3-dev` first. The first command below installs the revision used in CI.
 
 ```sh
 cargo install --locked --git https://github.com/moritayasuaki/risp --rev 5325c27771397a5d4dabbac9db8e749988c95fa0 risp-interpreter
@@ -118,4 +119,9 @@ nanoseconds per call and decimal MB/s. Compare measurements on the same
 machine under similar load. For a regression check, set two upper limits in
 nanoseconds, 256 first and 512 second. For example,
 `make bench BENCH_LIMITS="40 50"` fails if either median exceeds its limit.
-Those numbers are examples, not portable targets.
+Choose limits based on the host's measured baseline.
+
+Run `make bench-wasm` to measure dependent calls from Node.js into the SIMD
+module. Each sample includes 4,096 calls after 1,024 warmup calls. Use
+[the device probes](gpu/README.md#optional-device-checks-and-measurement)
+for batch throughput on an AMD or NVIDIA GPU.

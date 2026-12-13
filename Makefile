@@ -11,7 +11,7 @@ WAT2WASM ?= wat2wasm
 RISP ?= risp
 CPUS := arm64 x86_64 riscv64
 
-.PHONY: all test bench test-risp proofs regen check-asm gpu test-gpu test-wasm verify
+.PHONY: all test bench bench-wasm test-risp proofs regen check-asm gpu test-gpu test-wasm verify
 all: $(LIB)
 
 build build/$(ARCH):
@@ -38,6 +38,9 @@ test-risp:
 
 bench: build/$(ARCH)/probe test test-risp
 	$(RISP) bench/check.risp ./$< $(BENCH_LIMITS)
+
+bench-wasm: test-wasm test-risp
+	$(RISP) bench/check.risp ./wasm/probe.mjs $(BENCH_LIMITS)
 
 proofs:
 	lake build
