@@ -12,85 +12,83 @@
 .globl SYM(areion256)
 SYM(areion256):
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a1, 0
-    vle8.v v0, (t0)
+    vle8.v v0, (a1)
     addi t0, a1, 16
     vle8.v v1, (t0)
     vsetivli zero, 4, e32, m1, ta, ma
     vmv.v.i v7, 0
-    lla t0, Lareion_rc0
-    vle32.v v6, (t0)
+    lla t1, Lareion_rc0
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesef.vv v0, v7
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc1
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesef.vv v1, v7
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc2
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesef.vv v0, v7
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc3
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesef.vv v1, v7
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc4
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesef.vv v0, v7
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc5
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesef.vv v1, v7
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc6
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesef.vv v0, v7
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc7
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesef.vv v1, v7
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc8
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesef.vv v0, v7
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc9
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesef.vv v1, v7
     vaesem.vv v4, v0
     vmv.v.v v0, v4
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a0, 0
-    vse8.v v0, (t0)
+    vse8.v v0, (a0)
     addi t0, a0, 16
     vse8.v v1, (t0)
     ret
@@ -99,85 +97,83 @@ SYM(areion256):
 .globl SYM(areion256_inverse)
 SYM(areion256_inverse):
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a1, 0
-    vle8.v v0, (t0)
+    vle8.v v0, (a1)
     addi t0, a1, 16
     vle8.v v1, (t0)
     vsetivli zero, 4, e32, m1, ta, ma
     vmv.v.i v7, 0
-    lla t0, Lareion_rc9
-    vle32.v v6, (t0)
+    lla t1, Lareion_rc9
+    vle32.v v6, (t1)
     vaesdf.vv v1, v7
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc8
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v0, v7
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc7
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v1, v7
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc6
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v0, v7
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc5
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v1, v7
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc4
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v0, v7
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc3
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v1, v7
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc2
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v0, v7
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesem.vv v4, v1
     vmv.v.v v1, v4
-    lla t0, Lareion_rc1
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v1, v7
     vmv.v.v v4, v1
     vaesem.vv v4, v6
     vaesem.vv v4, v0
     vmv.v.v v0, v4
-    lla t0, Lareion_rc0
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesdf.vv v0, v7
     vmv.v.v v4, v0
     vaesem.vv v4, v6
     vaesem.vv v4, v1
     vmv.v.v v1, v4
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a0, 0
-    vse8.v v0, (t0)
+    vse8.v v0, (a0)
     addi t0, a0, 16
     vse8.v v1, (t0)
     ret
@@ -186,8 +182,7 @@ SYM(areion256_inverse):
 .globl SYM(areion512)
 SYM(areion512):
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a1, 0
-    vle8.v v0, (t0)
+    vle8.v v0, (a1)
     addi t0, a1, 16
     vle8.v v1, (t0)
     addi t0, a1, 32
@@ -196,8 +191,8 @@ SYM(areion512):
     vle8.v v3, (t0)
     vsetivli zero, 4, e32, m1, ta, ma
     vmv.v.i v7, 0
-    lla t0, Lareion_rc0
-    vle32.v v6, (t0)
+    lla t1, Lareion_rc0
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vmv.v.v v5, v2
     vaesem.vv v4, v1
@@ -207,8 +202,8 @@ SYM(areion512):
     vaesem.vv v2, v7
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc1
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vmv.v.v v5, v3
     vaesem.vv v4, v2
@@ -218,8 +213,8 @@ SYM(areion512):
     vaesem.vv v3, v7
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc2
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v2
     vmv.v.v v5, v0
     vaesem.vv v4, v3
@@ -229,8 +224,8 @@ SYM(areion512):
     vaesem.vv v0, v7
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc3
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v3
     vmv.v.v v5, v1
     vaesem.vv v4, v0
@@ -240,8 +235,8 @@ SYM(areion512):
     vaesem.vv v1, v7
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc4
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vmv.v.v v5, v2
     vaesem.vv v4, v1
@@ -251,8 +246,8 @@ SYM(areion512):
     vaesem.vv v2, v7
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc5
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vmv.v.v v5, v3
     vaesem.vv v4, v2
@@ -262,8 +257,8 @@ SYM(areion512):
     vaesem.vv v3, v7
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc6
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v2
     vmv.v.v v5, v0
     vaesem.vv v4, v3
@@ -273,8 +268,8 @@ SYM(areion512):
     vaesem.vv v0, v7
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc7
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v3
     vmv.v.v v5, v1
     vaesem.vv v4, v0
@@ -284,8 +279,8 @@ SYM(areion512):
     vaesem.vv v1, v7
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc8
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vmv.v.v v5, v2
     vaesem.vv v4, v1
@@ -295,8 +290,8 @@ SYM(areion512):
     vaesem.vv v2, v7
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc9
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vmv.v.v v5, v3
     vaesem.vv v4, v2
@@ -306,8 +301,8 @@ SYM(areion512):
     vaesem.vv v3, v7
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc10
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v2
     vmv.v.v v5, v0
     vaesem.vv v4, v3
@@ -317,8 +312,8 @@ SYM(areion512):
     vaesem.vv v0, v7
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc11
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v3
     vmv.v.v v5, v1
     vaesem.vv v4, v0
@@ -328,8 +323,8 @@ SYM(areion512):
     vaesem.vv v1, v7
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc12
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v0
     vmv.v.v v5, v2
     vaesem.vv v4, v1
@@ -339,8 +334,8 @@ SYM(areion512):
     vaesem.vv v2, v7
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc13
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v1
     vmv.v.v v5, v3
     vaesem.vv v4, v2
@@ -350,8 +345,8 @@ SYM(areion512):
     vaesem.vv v3, v7
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc14
-    vle32.v v6, (t0)
+    addi t1, t1, 16
+    vle32.v v6, (t1)
     vmv.v.v v4, v2
     vmv.v.v v5, v0
     vaesem.vv v4, v3
@@ -362,8 +357,7 @@ SYM(areion512):
     vmv.v.v v3, v4
     vmv.v.v v1, v5
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a0, 0
-    vse8.v v3, (t0)
+    vse8.v v3, (a0)
     addi t0, a0, 16
     vse8.v v0, (t0)
     addi t0, a0, 32
@@ -376,8 +370,7 @@ SYM(areion512):
 .globl SYM(areion512_inverse)
 SYM(areion512_inverse):
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a1, 0
-    vle8.v v0, (t0)
+    vle8.v v0, (a1)
     addi t0, a1, 16
     vle8.v v1, (t0)
     addi t0, a1, 32
@@ -386,8 +379,8 @@ SYM(areion512_inverse):
     vle8.v v3, (t0)
     vsetivli zero, 4, e32, m1, ta, ma
     vmv.v.i v7, 0
-    lla t0, Lareion_rc14
-    vle32.v v6, (t0)
+    lla t1, Lareion_rc14
+    vle32.v v6, (t1)
     vaesef.vv v1, v7
     vaesdm.vv v1, v7
     vaesdf.vv v3, v7
@@ -399,8 +392,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v2
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc13
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v0, v7
     vaesdm.vv v0, v7
     vaesdf.vv v2, v7
@@ -412,8 +405,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v1
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc12
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v3, v7
     vaesdm.vv v3, v7
     vaesdf.vv v1, v7
@@ -425,8 +418,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v0
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc11
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v2, v7
     vaesdm.vv v2, v7
     vaesdf.vv v0, v7
@@ -438,8 +431,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v3
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc10
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v1, v7
     vaesdm.vv v1, v7
     vaesdf.vv v3, v7
@@ -451,8 +444,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v2
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc9
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v0, v7
     vaesdm.vv v0, v7
     vaesdf.vv v2, v7
@@ -464,8 +457,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v1
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc8
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v3, v7
     vaesdm.vv v3, v7
     vaesdf.vv v1, v7
@@ -477,8 +470,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v0
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc7
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v2, v7
     vaesdm.vv v2, v7
     vaesdf.vv v0, v7
@@ -490,8 +483,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v3
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc6
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v1, v7
     vaesdm.vv v1, v7
     vaesdf.vv v3, v7
@@ -503,8 +496,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v2
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc5
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v0, v7
     vaesdm.vv v0, v7
     vaesdf.vv v2, v7
@@ -516,8 +509,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v1
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc4
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v3, v7
     vaesdm.vv v3, v7
     vaesdf.vv v1, v7
@@ -529,8 +522,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v0
     vmv.v.v v2, v4
     vmv.v.v v0, v5
-    lla t0, Lareion_rc3
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v2, v7
     vaesdm.vv v2, v7
     vaesdf.vv v0, v7
@@ -542,8 +535,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v3
     vmv.v.v v1, v4
     vmv.v.v v3, v5
-    lla t0, Lareion_rc2
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v1, v7
     vaesdm.vv v1, v7
     vaesdf.vv v3, v7
@@ -555,8 +548,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v2
     vmv.v.v v0, v4
     vmv.v.v v2, v5
-    lla t0, Lareion_rc1
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v0, v7
     vaesdm.vv v0, v7
     vaesdf.vv v2, v7
@@ -568,8 +561,8 @@ SYM(areion512_inverse):
     vaesem.vv v5, v1
     vmv.v.v v3, v4
     vmv.v.v v1, v5
-    lla t0, Lareion_rc0
-    vle32.v v6, (t0)
+    addi t1, t1, -16
+    vle32.v v6, (t1)
     vaesef.vv v3, v7
     vaesdm.vv v3, v7
     vaesdf.vv v1, v7
@@ -582,8 +575,7 @@ SYM(areion512_inverse):
     vmv.v.v v2, v4
     vmv.v.v v0, v5
     vsetivli zero, 16, e8, m1, ta, ma
-    addi t0, a0, 0
-    vse8.v v1, (t0)
+    vse8.v v1, (a0)
     addi t0, a0, 16
     vse8.v v2, (t0)
     addi t0, a0, 32

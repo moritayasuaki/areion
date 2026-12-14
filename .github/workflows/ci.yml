@@ -11,7 +11,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: make test
+      - run: make test test-tune
+      - name: Exercise the second schedule on compatible hosts
+        run: |
+          case "$(uname -m)" in
+            arm64) make ARCH=arm64_base test ;;
+            x86_64) make ARCH="$(./build/x86-profile)" test ;;
+          esac
 
   lean:
     runs-on: ubuntu-24.04
@@ -36,7 +42,9 @@ jobs:
           clang-18 --target=riscv64-linux-gnu -march=rv64gcv_zvkned -c asm/riscv64.S -o build/riscv64/areion.o
           for test in test guards; do
             riscv64-linux-gnu-gcc -static -O2 -Iinclude "tests/$test.c" build/riscv64/areion.o -o "build/riscv64/$test"
-            qemu-riscv64 -cpu rv64,v=true,vlen=128,zvkned=true "build/riscv64/$test"
+            for bits in 128 256 512; do
+              qemu-riscv64 -cpu rv64,v=true,vlen=$bits,zvkned=true "build/riscv64/$test"
+            done
           done
 
   risp:
@@ -52,9 +60,10 @@ jobs:
         run: |
           lscpu | grep 'Model name'
           cc --version
-          make compare
+          make tune
+          make ARCH="$(./build/x86-profile)" compare
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: paired-timings-x86_64
-          path: build/x86_64/compare-*.csv
+          path: build/x86*/compare-*.csv
           if-no-files-found: error

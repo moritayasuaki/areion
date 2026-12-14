@@ -7,7 +7,63 @@ into the ignored `build/gmo` directory. The build checks the revision and
 requires a clean checkout. The standard `make verify` works offline with
 its usual prerequisites.
 
-## Apple M4 results
+## Tuning results on Apple M4
+
+On 2026-12-14 the fused Arm schedule won all 20 forward timing pairs
+against the [previous assembly](https://github.com/moritayasuaki/areion/tree/c24c19eebb51f55fd55ed513db27567c48a9072a/asm).
+It combines the XOR at the end of a round with the next round's first AES
+substitution. The inverse routines have identical instructions in both
+profiles, so their small timing differences show run-to-run variation.
+
+| Operation | Fused ns | Previous ns | Previous / fused | Wins |
+| --- | ---: | ---: | ---: | ---: |
+| 256 forward | 17.37 | 23.40 | 1.354× | 10/10 |
+| 512 forward | 20.45 | 26.81 | 1.306× | 10/10 |
+| 256 inverse | 16.25 | 16.38 | 1.013× | 6/10 |
+| 512 inverse | 28.34 | 28.28 | 0.997× | 5/10 |
+
+[Profile pairs](results/m4-fused-profiles.csv) from `make compare-profiles`.
+The following two comparisons used `make compare` in the same session,
+macOS 27.2.1 and Apple Clang 21.0.0. Each column pair comes from its own
+run. Speedups use medians of paired ratios.
+
+| Operation | Fused ns | GMO direct ns | Speedup | Fused ns | GMO bytes ns | Speedup |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 forward | 17.31 | 19.46 | 1.136× | 17.69 | 22.65 | 1.283× |
+| 512 forward | 20.45 | 21.40 | 1.046× | 20.20 | 25.07 | 1.238× |
+| 256 inverse | 16.81 | 18.81 | 1.120× | 16.13 | 23.56 | 1.463× |
+| 512 inverse | 28.54 | 30.11 | 1.051× | 28.17 | 34.04 | 1.200× |
+
+[Direct pairs](results/m4-fused-words.csv) and
+[byte API pairs](results/m4-fused-bytes.csv). All measurements here are
+single-state latency. Frequencies and core placement were uncontrolled.
+
+## CPU generation checks
+
+Use `make tune` for host selection or `make ARCH=x86_vex compare-profiles`
+for a direct comparison on a compatible x86-64 machine. The
+[selector](tune.py) checks alternating sample order and recomputes the
+median speedup from the integer timings. It copies whole generated routines
+sharing an identical constant pool. The resulting archive must pass the
+native vector, overlap and guard tests.
+
+QEMU functional checks exercised VEX.128 on Sandy Bridge with AES enabled
+and AVX2 and VAES disabled, Ivy Bridge, Haswell, Broadwell, Skylake Client,
+Ice Lake Server, Sapphire Rapids, EPYC, Rome and Milan models. The legacy
+schedule ran on Westmere. RISC-V was tested at VLEN 128, 256 and 512.
+These are emulator checks, with no physical timing data from those models.
+
+| Linked instructions through return | 256 | 256 inverse | 512 | 512 inverse |
+| --- | ---: | ---: | ---: | ---: |
+| AES-NI | 66 | 66 | 160 | 175 |
+| VEX.128 | 36 | 36 | 85 | 100 |
+| Original RV64 | 93 | 93 | 201 | 231 |
+| Updated RV64 | 82 | 82 | 185 | 215 |
+
+Counts exclude alignment and data. A lower instruction count alone
+does not predict latency on a given microarchitecture.
+
+## Earlier Apple M4 baseline
 
 GMO's direct vector functions won all 20 forward pairs. The assembly won
 19 of 20 inverse pairs. These results describe single-state latency on
@@ -40,7 +96,7 @@ separately with `-O3 -march=armv8-a+crypto` on Arm and `-O3 -march=native
 -mtune=native` on x86-64. Both implementations use the same caller, buffer
 alignment and monotonic clock. No core pinning or frequency locking was used.
 
-## Intel Xeon Platinum 8573C results
+## Earlier Intel Xeon Platinum 8573C baseline
 
 On the [Ubuntu x86-64 runner](https://github.com/moritayasuaki/areion/actions/runs/49199810600/job/151354472862)
 the direct API took roughly 2–3% less time on forward calls. The paired
@@ -69,7 +125,7 @@ implementations within each pair, keeping the host and entry point fixed.
 
 ## How the comparison works
 
-1. The [native probe](compare.c) compares each operation against GMO on
+1. The [native probe](compare.c) compares each operation against the selected baseline on
    1,024 deterministic inputs before each timing pair. It also compares the
    final in-place states after the two timed chains. Any mismatch fails the run.
 2. Each side starts at zero in a 64-byte-aligned buffer, warms up for 4,096

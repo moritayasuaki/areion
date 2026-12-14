@@ -1,8 +1,10 @@
-/* Measure the native assembly and unmodified GMO functions in one process.
- * Build either against their byte wrapper or their aligned vector entry point. */
+/* Measure two implementations in one process. The baseline is either a renamed
+ * assembly build or GMO's byte wrapper or aligned vector entry point. */
 #define _POSIX_C_SOURCE 200809L
 #include "../include/areion.h"
+#ifndef PROFILE_BASELINE
 #include <impl-ref.h>
+#endif
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,14 +12,26 @@
 #include <time.h>
 
 typedef void (*bytes_fn)(uint8_t *, const uint8_t *);
+#if defined(PROFILE_BASELINE) && defined(GMO_WORDS)
+#error "Select one comparison mode"
+#endif
+
 #ifdef GMO_WORDS
 typedef void (*reference_fn)(areion_word_t *, const areion_word_t *);
-#define REF(f) f##_ref
-#define BUFFER(x) (x)
+typedef areion_word_t state_buffer[4];
+#define VARIANT(name, size, fn, gmo) {name, size, fn, gmo##_ref}
 #else
 typedef bytes_fn reference_fn;
-#define REF(f) f##u8_ref
-#define BUFFER(x) ((uint8_t *)(x))
+typedef uint8_t state_buffer[64];
+#ifdef PROFILE_BASELINE
+void baseline_areion256(uint8_t *, const uint8_t *);
+void baseline_areion512(uint8_t *, const uint8_t *);
+void baseline_areion256_inverse(uint8_t *, const uint8_t *);
+void baseline_areion512_inverse(uint8_t *, const uint8_t *);
+#define VARIANT(name, size, fn, gmo) {name, size, fn, baseline_##fn}
+#else
+#define VARIANT(name, size, fn, gmo) {name, size, fn, gmo##u8_ref}
+#endif
 #endif
 
 struct variant {
@@ -28,10 +42,10 @@ struct variant {
 };
 
 static const struct variant variants[] = {
-    {"256", 32, areion256, REF(permute_areion_256)},
-    {"512", 64, areion512, REF(permute_areion_512)},
-    {"256-inverse", 32, areion256_inverse, REF(inverse_areion_256)},
-    {"512-inverse", 64, areion512_inverse, REF(inverse_areion_512)},
+    VARIANT("256", 32, areion256, permute_areion_256),
+    VARIANT("512", 64, areion512, permute_areion_512),
+    VARIANT("256-inverse", 32, areion256_inverse, inverse_areion_256),
+    VARIANT("512-inverse", 64, areion512_inverse, inverse_areion_512),
 };
 
 static int64_t now_ns(void) {
@@ -43,22 +57,28 @@ static int64_t now_ns(void) {
     return (int64_t)t.tv_sec * 1000000000 + t.tv_nsec;
 }
 
-/* Compare standalone outputs before measuring. The timed chains are
- * checked separately so a wrong in-place implementation cannot win. */
+/* Check disjoint and in-place calls on independent inputs before timing.
+ * The timed chains are checked separately. */
 static int matches(const struct variant *v) {
-    areion_word_t input[4], reference[4];
-    uint8_t output[64];
+    _Alignas(64) state_buffer ref_input, reference;
+    uint8_t input[64], output[64];
     uint32_t rng = 0x31415926;
     for (int t = 0; t < 1024; t++) {
         for (size_t j = 0; j < v->size; j++) {
             rng ^= rng << 13;
             rng ^= rng >> 17;
             rng ^= rng << 5;
-            ((uint8_t *)input)[j] = (uint8_t)rng;
+            input[j] = (uint8_t)rng;
         }
-        v->assembly(output, (const uint8_t *)input);
-        v->reference(BUFFER(reference), BUFFER(input));
-        if (memcmp(output, reference, v->size) != 0) return 0;
+        memcpy(ref_input, input, v->size);
+        v->assembly(output, input);
+        v->reference(reference, ref_input);
+        if (memcmp(output, reference, v->size) || memcmp(input, ref_input, v->size))
+            return 0;
+        v->assembly(input, input);
+        v->reference(ref_input, ref_input);
+        if (memcmp(input, output, v->size) || memcmp(ref_input, reference, v->size))
+            return 0;
     }
     return 1;
 }
@@ -66,14 +86,14 @@ static int matches(const struct variant *v) {
 enum { WARMUP = 4096, CALLS = 1000000 };
 
 static int64_t measure(const struct variant *v, int use_ref, uint8_t *result) {
-    _Alignas(64) areion_word_t x[4];
+    _Alignas(64) state_buffer x;
     memset(x, 0, sizeof x);
     int64_t start;
     if (use_ref) {
         reference_fn fn = v->reference;
-        for (int i = 0; i < WARMUP; i++) fn(BUFFER(x), BUFFER(x));
+        for (int i = 0; i < WARMUP; i++) fn(x, x);
         start = now_ns();
-        for (int i = 0; i < CALLS; i++) fn(BUFFER(x), BUFFER(x));
+        for (int i = 0; i < CALLS; i++) fn(x, x);
     } else {
         bytes_fn fn = v->assembly;
         uint8_t *p = (uint8_t *)x;

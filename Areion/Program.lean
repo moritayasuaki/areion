@@ -5,7 +5,7 @@ import Std
 namespace Areion
 
 inductive CPU where
-  | arm64 | x86_64 | riscv64
+  | arm64 | arm64_base | x86_64 | x86_vex | riscv64
   deriving Repr, DecidableEq
 
 inductive Width where
@@ -23,6 +23,7 @@ inductive Reg where
 inductive Op where
   | copy | xor
   | aese | aesd | mc | imc       -- Arm, also x86 AESIMC
+  | encFrom (r : Reg)            -- independent first source, VEX.128
   | enc | last | dlast | dec     -- x86 and RISC-V
   deriving Repr, DecidableEq
 
@@ -31,6 +32,11 @@ structure Instr where
   dst : Reg
   src : Reg
   deriving Repr
+
+def Instr.input (i : Instr) : Reg :=
+  match i.op with
+  | .encFrom r => r
+  | _ => i.dst
 
 structure Layout where
   a : Reg
@@ -75,18 +81,21 @@ def roundKeys (w : Width) (dir : Direction) :=
   | .forward => keys w
   | .inverse => (keys w).reverse
 
--- Arm AESE applies XOR before SubBytes. Keep the SubBytes/ShiftRows
--- result live for both branches, avoiding a second substitution.
-def arm (w : Width) (dir : Direction) (p : Layout) : List Instr :=
+-- Fuse the final XOR with the first substitution of the following round.
+-- A primed lane already holds SubBytes/ShiftRows of its logical value.
+def arm (w : Width) (dir : Direction) (p : Layout) (primed more : Bool) : List Instr :=
   let ⟨a,b,c,d⟩ := p
   match w, dir with
   | .w256, .forward =>
-    [⟨.aese,a,.zero⟩, ⟨.mc,.t,a⟩, ⟨.aese,.t,.key⟩, ⟨.mc,.t,.t⟩, ⟨.xor,b,.t⟩]
+    (if primed then [] else [⟨.aese,a,.zero⟩]) ++
+    [⟨.mc,.t,a⟩, ⟨.aese,.t,.key⟩, ⟨.mc,.t,.t⟩] ++
+    (if more then [⟨.aese,.t,b⟩, ⟨.copy,b,.t⟩] else [⟨.xor,b,.t⟩])
   | .w256, .inverse =>
     [⟨.mc,.t,a⟩, ⟨.aesd,a,.zero⟩, ⟨.aese,.t,.key⟩, ⟨.mc,.t,.t⟩, ⟨.xor,b,.t⟩]
   | .w512, .forward =>
-    [⟨.aese,a,.zero⟩, ⟨.aese,c,.zero⟩, ⟨.mc,.t,a⟩, ⟨.mc,.u,c⟩,
-     ⟨.aese,c,.key⟩, ⟨.mc,c,c⟩, ⟨.xor,b,.t⟩, ⟨.xor,d,.u⟩]
+    let finish := if more then Op.aese else Op.xor
+    (if primed then [] else [⟨.aese,a,.zero⟩, ⟨.aese,c,.zero⟩]) ++
+    [⟨.mc,.t,a⟩, ⟨.mc,.u,c⟩, ⟨.aese,c,.key⟩, ⟨.mc,c,c⟩, ⟨finish,b,.t⟩, ⟨finish,d,.u⟩]
   | .w512, .inverse =>
     [⟨.imc,c,c⟩, ⟨.mc,.t,a⟩, ⟨.aesd,c,.zero⟩, ⟨.aesd,a,.zero⟩, ⟨.xor,c,.key⟩,
      ⟨.mc,.u,c⟩, ⟨.aesd,c,.zero⟩, ⟨.xor,b,.t⟩, ⟨.xor,d,.u⟩]
@@ -108,11 +117,28 @@ def postXor (rv : Bool) (w : Width) (dir : Direction) (p : Layout) : List Instr 
     [⟨.dlast,a,.zero⟩, ⟨.dlast,c,.key⟩, ⟨.dlast,c,.zero⟩, ⟨.copy,.t,a⟩,
      ⟨.copy,.u,c⟩, ⟨.enc,.t,b⟩, ⟨.enc,.u,d⟩, ⟨.copy,b,.t⟩, ⟨.copy,d,.u⟩]
 
-def body (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) :=
+-- Non-destructive VEX.128 instructions use the original lane twice
+-- without copying it into a temporary or moving a result back.
+def vex (w : Width) (dir : Direction) (p : Layout) : List Instr :=
+  let ⟨a,b,c,d⟩ := p
+  match w, dir with
+  | .w256, .forward =>
+    [⟨.encFrom a,.t,.key⟩, ⟨.last,a,.zero⟩, ⟨.encFrom .t,b,b⟩]
+  | .w256, .inverse =>
+    [⟨.dlast,a,.zero⟩, ⟨.encFrom a,.t,.key⟩, ⟨.encFrom .t,b,b⟩]
+  | .w512, .forward =>
+    [⟨.encFrom a,b,b⟩, ⟨.encFrom c,d,d⟩, ⟨.last,a,.zero⟩, ⟨.last,c,.key⟩, ⟨.enc,c,.zero⟩]
+  | .w512, .inverse =>
+    [⟨.imc,c,c⟩, ⟨.dlast,a,.zero⟩, ⟨.dlast,c,.key⟩, ⟨.dlast,c,.zero⟩,
+     ⟨.encFrom a,b,b⟩, ⟨.encFrom c,d,d⟩]
+
+def body (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) (primed more : Bool) :=
   let q := if dir == .forward then p else rotate w dir p
   match cpu with
-  | .arm64 => arm w dir q
+  | .arm64 => arm w dir q primed more
+  | .arm64_base => arm w dir q false false
   | .x86_64 => postXor false w dir q
+  | .x86_vex => vex w dir q
   | .riscv64 => postXor true w dir q
 
 def lanes (w : Width) (p : Layout) : List Reg :=
@@ -124,14 +150,32 @@ structure Row where
   rc : BitVec 128
   ops : List Instr
 
-def schedule (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) :
+def schedule (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) (primed : Bool) :
     List (BitVec 128) → List Row × Layout
   | [] => ([], p)
   | k :: ks =>
-    let tail := schedule cpu w dir (rotate w dir p) ks
-    (⟨k, body cpu w dir p⟩ :: tail.1, tail.2)
+    let tail := schedule cpu w dir (rotate w dir p) (!ks.isEmpty) ks
+    (⟨k, body cpu w dir p primed (!ks.isEmpty)⟩ :: tail.1, tail.2)
 
 def program (cpu : CPU) (w : Width) (dir : Direction) :=
-  schedule cpu w dir initial (roundKeys w dir)
+  schedule cpu w dir initial false (roundKeys w dir)
+
+def keyStride : Direction → Int
+  | .forward => 16
+  | .inverse => -16
+
+-- RISC-V materializes the first address once and advances a fixed byte stride.
+theorem key_walk (w : Width) (dir : Direction) :
+    let offsets := (program .riscv64 w dir).1.map fun row =>
+      (16 : Int) * (constants.idxOf row.rc : Int)
+    offsets = (List.range offsets.length).map fun (i : Nat) =>
+      offsets.headD 0 + (i : Int) * keyStride dir := by
+  cases w <;> cases dir <;> decide +kernel
+
+-- VEX.128 folds precisely one constant operand per round into an AES instruction.
+theorem vex_keys (w : Width) (dir : Direction) :
+    (program .x86_vex w dir).1.all (fun row =>
+      (row.ops.filter fun i => i.src == .key).length == 1) = true := by
+  cases w <;> cases dir <;> decide +kernel
 
 end Areion

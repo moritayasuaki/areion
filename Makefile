@@ -9,7 +9,7 @@ OBJ := build/$(ARCH)/areion.o
 LIB := build/$(ARCH)/libareion.a
 WAT2WASM ?= wat2wasm
 RISP ?= risp
-CPUS := arm64 x86_64 riscv64
+CPUS := arm64 arm64_base x86_64 x86_vex riscv64
 
 .PHONY: all test bench bench-wasm test-risp proofs regen check-asm gpu test-gpu test-wasm verify
 all: $(LIB)
@@ -17,7 +17,8 @@ all: $(LIB)
 build build/$(ARCH):
 	mkdir -p $@
 
-$(OBJ): asm/$(ARCH).S | build/$(ARCH)
+SRC := $(if $(filter tuned,$(ARCH)),build/tuned/areion.S,asm/$(ARCH).S)
+$(OBJ): $(SRC) | build/$(ARCH)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
 
 $(LIB): $(OBJ)
@@ -47,14 +48,64 @@ bench: build/$(ARCH)/probe test test-risp
 bench-wasm: test-wasm test-risp
 	$(RISP) bench/check.risp ./wasm/probe.mjs $(BENCH_LIMITS)
 
+# Compare two assembly schedules at identical ABI and clock settings.
+BASE_arm64 := arm64_base
+BASE_x86_vex := x86_64
+BASE := $(BASE_$(ARCH))
+ifneq ($(BASE),)
+build/$(ARCH)/baseline.S: asm/$(BASE).S | build/$(ARCH)
+	sed 's/SYM(areion/SYM(baseline_areion/g' $< > $@
+
+build/$(ARCH)/baseline.o: build/$(ARCH)/baseline.S
+	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
+
+build/$(ARCH)/compare-profiles: bench/compare.c include/areion.h build/$(ARCH)/baseline.o $(LIB)
+	$(CC) $(CPPFLAGS) -O3 $(WARN) -std=c11 -DPROFILE_BASELINE $< build/$(ARCH)/baseline.o $(LIB) $(LDFLAGS) -o $@
+
+.PHONY: compare-profiles
+compare-profiles: test test-risp build/$(ARCH)/compare-profiles
+	@echo "$(ARCH) vs $(BASE)"
+	$(RISP) bench/compare.risp ./build/$(ARCH)/compare-profiles > build/$(ARCH)/compare-profiles.csv.tmp
+	mv build/$(ARCH)/compare-profiles.csv.tmp build/$(ARCH)/compare-profiles.csv
+	@awk -F, 'NR == 1 || $$2 == "median"' build/$(ARCH)/compare-profiles.csv
+endif
+
+build/x86-profile: bench/x86-profile.c | build
+	$(CC) -O2 $(WARN) -std=c11 $< -o $@
+
+.PHONY: test-tune tune
+test-tune: build/x86-profile
+	./build/x86-profile --self-test
+	python3 bench/test_tune.py
+
+# Native only. No probe, dispatch or timing code enters the archive.
+tune: test-tune
+	@set -eu; \
+	case "$$(uname -m)" in \
+	  arm64|aarch64) profile=arm64; base=arm64_base ;; \
+	  x86_64) profile=$$(./build/x86-profile) || { echo 'AES-NI required' >&2; exit 1; }; base=x86_64 ;; \
+	  riscv64) profile=riscv64; base=riscv64 ;; \
+	  *) echo 'Unsupported native CPU' >&2; exit 1 ;; \
+	esac; \
+	mkdir -p build/tuned; \
+	if [ "$$profile" = "$$base" ]; then \
+	  echo "Using the only compatible profile, $$base"; \
+	  cp asm/$$base.S build/tuned/areion.S; \
+	else \
+	  $(MAKE) ARCH=$$profile compare-profiles; \
+	  python3 bench/tune.py asm/$$base.S asm/$$profile.S \
+	    build/$$profile/compare-profiles.csv build/tuned/areion.S; \
+	fi
+	$(MAKE) ARCH=tuned ASFLAGS="$(ASFLAGS)" test
+
 # Only the optional comparison downloads an external implementation.
 GMO_REV := acb39e182c1af215f2421ca2f88f5e8cf9ddcf13
 GMO_DIR := build/gmo
 GMO_FILES := areion impl-ref dm md opp-256 opp-512
 GMO_OBJS := $(addprefix build/$(ARCH)/gmo-,$(addsuffix .o,$(GMO_FILES)))
-ifeq ($(ARCH),arm64)
+ifneq ($(filter arm64 arm64_base,$(ARCH)),)
 GMO_ISA := -march=armv8-a+crypto
-else ifeq ($(ARCH),x86_64)
+else ifneq ($(filter x86_64 x86_vex,$(ARCH)),)
 GMO_ISA := -march=native -mtune=native
 endif
 
@@ -109,4 +160,4 @@ build/areion.wasm: wasm/areion.wat | build
 test-wasm: build/areion.wasm
 	node wasm/test.mjs $<
 
-verify: test check-asm test-risp test-gpu test-wasm
+verify: test test-tune check-asm test-risp test-gpu test-wasm

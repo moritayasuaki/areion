@@ -16,8 +16,8 @@ data-dependent table lookups and must only process public test inputs.
 
 | Target | Requirements | Directions | Validation |
 | --- | --- | --- | --- |
-| Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4 |
-| x86-64 | AES-NI, System V ABI or macOS | Both | Native Linux CI and QEMU |
+| Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4, fused and original schedules |
+| x86-64 | AES-NI, System V ABI or macOS | Both | Linux CI and QEMU, AES-NI and optional VEX.128 |
 | RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
 | WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
 | AMD GPU | CDNA 2, gfx90a, wave64 | Forward | Assembled, linked, round loops simulated |
@@ -61,6 +61,35 @@ identical, partially overlapping or disjoint. The 512-bit entry points are
 arguments as byte offsets into `memory`. See the [GPU guide](gpu/README.md)
 for kernel generation, launch constraints and device tests.
 
+## Tune for a CPU generation
+
+On the target machine, install [Risp](#measure-performance) and Python 3.9+
+and run `make tune`. Link **`build/tuned/libareion.a`**. The command builds
+and tests a static library for this host. Rerun it when moving to another
+processor or changing the assembly. No timing loop or CPU probe runs in the
+permutation itself.
+
+| Native build | How the schedule is chosen |
+| --- | --- |
+| Arm64 with AES | Compare fused rounds (`arm64`) with the original schedule (`arm64_base`). The fused version is the ordinary Arm build. |
+| x86-64 with AES-NI | Start with `x86_64`, the ordinary build. Test `x86_vex` only if CPUID reports AES, AVX and OSXSAVE and XCR0 enables XMM and YMM state. |
+| RISC-V with Zvkned | One schedule uses a fixed 128-bit AES group at every supported VLEN. The constant pointer advances or retreats 16 bytes per round. |
+
+The tuner chooses each of the four functions separately. It uses the new
+schedule if it wins at least eight of ten pairs and the median paired
+speedup is at least 1.02×. Otherwise it keeps the baseline. These are
+conservative build heuristics for single-state latency. Run on a quiet host.
+See the [measurements and generation checks](bench/README.md).
+
+For reproducible builds, select a profile explicitly, for example
+`make ARCH=arm64_base test` or `make ARCH=x86_vex test`. The latter uses
+128-bit three-operand AES instructions. AVX2 and the separate VAES feature
+bit are unnecessary for these encodings. See the AES instruction entries in
+the [Intel manual](https://cdrdv2-public.intel.com/843847/253666-sdm-vol-2a-dec-24.pdf#page=165)
+and [AMD manual](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/programmer-references/26568.pdf#page=81).
+Explicit profiles assume the target supports them. Arm and RISC-V builds
+also assume their listed ISA extensions are available.
+
 ## Check the implementation
 
 | Command | Additional tools | What it checks |
@@ -69,6 +98,7 @@ for kernel generation, launch constraints and device tests.
 | `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
 | `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
 | `make test-gpu` | Python 3.9+ | Generate both GPU assembly files and simulate their round loops |
+| `make test-tune` | Python 3.9+ | CPU feature decisions, timing thresholds and assembly selection |
 | `make test-risp` | Risp | Parser, median and threshold behavior |
 | `make verify` | All of the above | All checks on the current host |
 
@@ -88,7 +118,10 @@ Independent development checks used the
   either permutation by its inverse, in either order, restores every input.
 * [Proof](Areion/Proof.lean) interprets each CPU register schedule and
   proves agreement with the specification for every input, width, direction
-  and CPU. The proof includes register rotation and round-key order.
+  and CPU. The proof includes register rotation, round-key order and
+  the intermediate substituted lanes at fused Arm round boundaries.
+  [Program](Areion/Program.lean) checks the RISC-V constant stride and the
+  single round-key operand used for each folded VEX memory load.
 * [Safety](Areion/Safety.lean) proves the transfer plans touch exactly one
   state's bytes. A snapshot followed by writes preserves every byte outside
   the destination, including when the source and destination overlap.

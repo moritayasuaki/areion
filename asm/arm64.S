@@ -18,57 +18,57 @@ SYM(areion256):
     aesmc v4.16b, v0.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v1.16b, v1.16b, v4.16b
+    aese v4.16b, v1.16b
+    mov v1.16b, v4.16b
     ldr q6, Lareion_rc1
-    aese v1.16b, v7.16b
     aesmc v4.16b, v1.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v0.16b, v0.16b, v4.16b
+    aese v4.16b, v0.16b
+    mov v0.16b, v4.16b
     ldr q6, Lareion_rc2
-    aese v0.16b, v7.16b
     aesmc v4.16b, v0.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v1.16b, v1.16b, v4.16b
+    aese v4.16b, v1.16b
+    mov v1.16b, v4.16b
     ldr q6, Lareion_rc3
-    aese v1.16b, v7.16b
     aesmc v4.16b, v1.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v0.16b, v0.16b, v4.16b
+    aese v4.16b, v0.16b
+    mov v0.16b, v4.16b
     ldr q6, Lareion_rc4
-    aese v0.16b, v7.16b
     aesmc v4.16b, v0.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v1.16b, v1.16b, v4.16b
+    aese v4.16b, v1.16b
+    mov v1.16b, v4.16b
     ldr q6, Lareion_rc5
-    aese v1.16b, v7.16b
     aesmc v4.16b, v1.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v0.16b, v0.16b, v4.16b
+    aese v4.16b, v0.16b
+    mov v0.16b, v4.16b
     ldr q6, Lareion_rc6
-    aese v0.16b, v7.16b
     aesmc v4.16b, v0.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v1.16b, v1.16b, v4.16b
+    aese v4.16b, v1.16b
+    mov v1.16b, v4.16b
     ldr q6, Lareion_rc7
-    aese v1.16b, v7.16b
     aesmc v4.16b, v1.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v0.16b, v0.16b, v4.16b
+    aese v4.16b, v0.16b
+    mov v0.16b, v4.16b
     ldr q6, Lareion_rc8
-    aese v0.16b, v7.16b
     aesmc v4.16b, v0.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
-    eor v1.16b, v1.16b, v4.16b
+    aese v4.16b, v1.16b
+    mov v1.16b, v4.16b
     ldr q6, Lareion_rc9
-    aese v1.16b, v7.16b
     aesmc v4.16b, v1.16b
     aese v4.16b, v6.16b
     aesmc v4.16b, v4.16b
@@ -162,128 +162,100 @@ SYM(areion512):
     aesmc v5.16b, v2.16b
     aese v2.16b, v6.16b
     aesmc v2.16b, v2.16b
-    eor v1.16b, v1.16b, v4.16b
-    eor v3.16b, v3.16b, v5.16b
+    aese v1.16b, v4.16b
+    aese v3.16b, v5.16b
     ldr q6, Lareion_rc1
-    aese v1.16b, v7.16b
-    aese v3.16b, v7.16b
     aesmc v4.16b, v1.16b
     aesmc v5.16b, v3.16b
     aese v3.16b, v6.16b
     aesmc v3.16b, v3.16b
-    eor v2.16b, v2.16b, v4.16b
-    eor v0.16b, v0.16b, v5.16b
+    aese v2.16b, v4.16b
+    aese v0.16b, v5.16b
     ldr q6, Lareion_rc2
-    aese v2.16b, v7.16b
-    aese v0.16b, v7.16b
     aesmc v4.16b, v2.16b
     aesmc v5.16b, v0.16b
     aese v0.16b, v6.16b
     aesmc v0.16b, v0.16b
-    eor v3.16b, v3.16b, v4.16b
-    eor v1.16b, v1.16b, v5.16b
+    aese v3.16b, v4.16b
+    aese v1.16b, v5.16b
     ldr q6, Lareion_rc3
-    aese v3.16b, v7.16b
-    aese v1.16b, v7.16b
     aesmc v4.16b, v3.16b
     aesmc v5.16b, v1.16b
     aese v1.16b, v6.16b
     aesmc v1.16b, v1.16b
-    eor v0.16b, v0.16b, v4.16b
-    eor v2.16b, v2.16b, v5.16b
+    aese v0.16b, v4.16b
+    aese v2.16b, v5.16b
     ldr q6, Lareion_rc4
-    aese v0.16b, v7.16b
-    aese v2.16b, v7.16b
     aesmc v4.16b, v0.16b
     aesmc v5.16b, v2.16b
     aese v2.16b, v6.16b
     aesmc v2.16b, v2.16b
-    eor v1.16b, v1.16b, v4.16b
-    eor v3.16b, v3.16b, v5.16b
+    aese v1.16b, v4.16b
+    aese v3.16b, v5.16b
     ldr q6, Lareion_rc5
-    aese v1.16b, v7.16b
-    aese v3.16b, v7.16b
     aesmc v4.16b, v1.16b
     aesmc v5.16b, v3.16b
     aese v3.16b, v6.16b
     aesmc v3.16b, v3.16b
-    eor v2.16b, v2.16b, v4.16b
-    eor v0.16b, v0.16b, v5.16b
+    aese v2.16b, v4.16b
+    aese v0.16b, v5.16b
     ldr q6, Lareion_rc6
-    aese v2.16b, v7.16b
-    aese v0.16b, v7.16b
     aesmc v4.16b, v2.16b
     aesmc v5.16b, v0.16b
     aese v0.16b, v6.16b
     aesmc v0.16b, v0.16b
-    eor v3.16b, v3.16b, v4.16b
-    eor v1.16b, v1.16b, v5.16b
+    aese v3.16b, v4.16b
+    aese v1.16b, v5.16b
     ldr q6, Lareion_rc7
-    aese v3.16b, v7.16b
-    aese v1.16b, v7.16b
     aesmc v4.16b, v3.16b
     aesmc v5.16b, v1.16b
     aese v1.16b, v6.16b
     aesmc v1.16b, v1.16b
-    eor v0.16b, v0.16b, v4.16b
-    eor v2.16b, v2.16b, v5.16b
+    aese v0.16b, v4.16b
+    aese v2.16b, v5.16b
     ldr q6, Lareion_rc8
-    aese v0.16b, v7.16b
-    aese v2.16b, v7.16b
     aesmc v4.16b, v0.16b
     aesmc v5.16b, v2.16b
     aese v2.16b, v6.16b
     aesmc v2.16b, v2.16b
-    eor v1.16b, v1.16b, v4.16b
-    eor v3.16b, v3.16b, v5.16b
+    aese v1.16b, v4.16b
+    aese v3.16b, v5.16b
     ldr q6, Lareion_rc9
-    aese v1.16b, v7.16b
-    aese v3.16b, v7.16b
     aesmc v4.16b, v1.16b
     aesmc v5.16b, v3.16b
     aese v3.16b, v6.16b
     aesmc v3.16b, v3.16b
-    eor v2.16b, v2.16b, v4.16b
-    eor v0.16b, v0.16b, v5.16b
+    aese v2.16b, v4.16b
+    aese v0.16b, v5.16b
     ldr q6, Lareion_rc10
-    aese v2.16b, v7.16b
-    aese v0.16b, v7.16b
     aesmc v4.16b, v2.16b
     aesmc v5.16b, v0.16b
     aese v0.16b, v6.16b
     aesmc v0.16b, v0.16b
-    eor v3.16b, v3.16b, v4.16b
-    eor v1.16b, v1.16b, v5.16b
+    aese v3.16b, v4.16b
+    aese v1.16b, v5.16b
     ldr q6, Lareion_rc11
-    aese v3.16b, v7.16b
-    aese v1.16b, v7.16b
     aesmc v4.16b, v3.16b
     aesmc v5.16b, v1.16b
     aese v1.16b, v6.16b
     aesmc v1.16b, v1.16b
-    eor v0.16b, v0.16b, v4.16b
-    eor v2.16b, v2.16b, v5.16b
+    aese v0.16b, v4.16b
+    aese v2.16b, v5.16b
     ldr q6, Lareion_rc12
-    aese v0.16b, v7.16b
-    aese v2.16b, v7.16b
     aesmc v4.16b, v0.16b
     aesmc v5.16b, v2.16b
     aese v2.16b, v6.16b
     aesmc v2.16b, v2.16b
-    eor v1.16b, v1.16b, v4.16b
-    eor v3.16b, v3.16b, v5.16b
+    aese v1.16b, v4.16b
+    aese v3.16b, v5.16b
     ldr q6, Lareion_rc13
-    aese v1.16b, v7.16b
-    aese v3.16b, v7.16b
     aesmc v4.16b, v1.16b
     aesmc v5.16b, v3.16b
     aese v3.16b, v6.16b
     aesmc v3.16b, v3.16b
-    eor v2.16b, v2.16b, v4.16b
-    eor v0.16b, v0.16b, v5.16b
+    aese v2.16b, v4.16b
+    aese v0.16b, v5.16b
     ldr q6, Lareion_rc14
-    aese v2.16b, v7.16b
-    aese v0.16b, v7.16b
     aesmc v4.16b, v2.16b
     aesmc v5.16b, v0.16b
     aese v0.16b, v6.16b

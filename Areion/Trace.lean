@@ -21,13 +21,13 @@ inductive Event where
 def reads (i : Instr) : List Reg :=
   match i.op with
   | .copy | .mc | .imc => [i.src]
-  | _ => [i.src, i.dst]
+  | _ => [i.src, i.input]
 
 /-- In particular, a copy or unary AES operation may initialize its destination. -/
 theorem reads_suffice (i : Instr) (f g : File) (h : ∀ r ∈ reads i, f r = g r) :
     Areion.execute f i i.dst = Areion.execute g i i.dst := by
   obtain ⟨op, d, s⟩ := i
-  cases op <;> simp [reads] at h <;> simp [Areion.execute, applyOp, *]
+  cases op <;> simp [reads, Instr.input] at h <;> simp [Areion.execute, Instr.input, applyOp, *]
 
 -- A row must initialize its own temporaries, even if an earlier row wrote them.
 private def ready (w : Width) := Reg.key :: Reg.zero :: lanes w initial
