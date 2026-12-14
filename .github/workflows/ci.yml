@@ -39,7 +39,7 @@ jobs:
       - name: Assemble and link both AMD GPU targets
         run: |
           for target in gfx90a gfx942; do
-            clang-18 --target=amdgcn-amd-amdhsa -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
+            clang-18 --target=amdgcn-amd-amdhsa-unknown -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
             ld.lld-18 -shared "build/areion-$target.o" -o "build/areion-$target.hsaco"
           done
       - name: Assemble NVIDIA targets with CUDA 12.8

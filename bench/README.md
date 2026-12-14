@@ -38,6 +38,28 @@ run. Speedups use medians of paired ratios.
 [byte API pairs](results/m4-fused-bytes.csv). All measurements here are
 single-state latency. Frequencies and core placement were uncontrolled.
 
+## VEX.128 on Intel Xeon 6975P-C
+
+On the [first native comparison run](https://github.com/moritayasuaki/areion/actions/runs/49208006217/job/151380849508)
+on 2026-12-14, the tuner selected VEX.128 for Areion-256 forward only.
+All ten pairs favored VEX.128 there. The other median ratios were within
+0.3% of parity, despite large reductions in instruction count. This was a
+shared Ubuntu 24.04 runner with GCC 13.3.0.
+
+| Operation | VEX.128 ns | AES-NI ns | AES-NI / VEX.128 | VEX.128 wins |
+| --- | ---: | ---: | ---: | ---: |
+| 256 forward | 17.53 | 18.04 | 1.028× | 10/10 |
+| 512 forward | 18.65 | 18.62 | 0.997× | 3/10 |
+| 256 inverse | 25.22 | 25.23 | 1.000× | 5/10 |
+| 512 inverse | 42.75 | 42.79 | 1.001× | 8/10 |
+
+[Profile pairs](results/xeon-6975pc-vex-profiles.csv). In separate paired
+runs against GMO, the [direct API](results/xeon-6975pc-vex-words.csv) was
+about 1.9% faster on 512 forward. The other direct results were within
+0.2% of parity. VEX.128 beat the [byte API](results/xeon-6975pc-vex-bytes.csv)
+in every pair, with median ratios from 1.07× to 1.19×. Both GMO comparisons
+timed the full VEX profile.
+
 ## CPU generation checks
 
 Use `make tune` for host selection or `make ARCH=x86_vex compare-profiles`

@@ -43,7 +43,7 @@ target has architected flat scratch.
 
 ```sh
 for target in gfx90a gfx942; do
-  clang --target=amdgcn-amd-amdhsa -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
+  clang --target=amdgcn-amd-amdhsa-unknown -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
   ld.lld -shared "build/areion-$target.o" -o "build/areion-$target.hsaco"
 done
 ```
