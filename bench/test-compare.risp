@@ -1,0 +1,22 @@
+(import "compare.risp" median-ten parse-batch)
+
+(def test-middle-pair () () Bool
+  (f64-equal (median-ten (list F64 1.0 100.0 2.0 3.0 9.0 11.0 4.0 7.0 8.0 1.0)) 5.5))
+
+(def test-raw-counters () () Bool
+  (match-result (parse-batch "1000000 25000000 31250000\n")
+    (ok batch
+      (if (i64-equal (field batch 0) +1000000)
+        (if (i64-equal (field (field batch 1) 0) +25000000)
+          (i64-equal (field (field batch 1) 1) +31250000) #f)
+        #f))
+    (err message #f)))
+
+(def invalid () ((s String)) Bool
+  (match-result (parse-batch s) (ok batch #f) (err message #t)))
+
+(def test-zero () () Bool (invalid "0 1 2"))
+(def test-negative () () Bool (invalid "10 -2 1"))
+(def test-fractional () () Bool (invalid "10 30 2.5"))
+(def test-missing () () Bool (invalid "10 30"))
+(def test-extra () () Bool (invalid "10 30 21 10"))

@@ -1,0 +1,66 @@
+;; risp bench/compare.risp ./build/arm64/compare > results.csv
+(import "check.risp" positive-int)
+
+(def parse-batch () ((text String)) (Result (Pair I64 (Pair I64 I64)))
+  (begin
+    (let fields (string-split (string-trim text) " "))
+    (if (i64-equal (u32-to-i64 (list-len fields)) +3)
+      (begin
+        (let-ok calls (positive-int (list-get-or fields 0 "")))
+        (let-ok assembly (positive-int (list-get-or fields 1 "")))
+        (let-ok baseline (positive-int (list-get-or fields 2 "")))
+        (ok (pair calls (pair assembly baseline))))
+      (err (Pair I64 (Pair I64 I64)) "expected calls asm_ns baseline_ns"))))
+
+(def read-pair () ((probe String) (name String) (order String)) (Result (Pair I64 (Pair I64 I64)))
+  (begin
+    (let-ok child (try-run-process-with probe (list String name order) "" (map-empty String) 10000))
+    (if (is-zero (field child 0))
+      (parse-batch (field (field child 1) 0))
+      (err (Pair I64 (Pair I64 I64))
+        (string-join (list String "comparison failed with exit code "
+            (format-u32 (field child 0)) " " (field (field child 1) 1)) "")))))
+
+(def median-ten () ((xs (List F64))) F64
+  (begin
+    (let sorted (list-sort xs))
+    (f64-div (f64-add (list-get-or sorted 4 0.0) (list-get-or sorted 5 0.0)) 2.0)))
+
+(def row () ((fields (List String)) (assembly F64) (baseline F64) (ratio F64)) Unit
+  (print (string-join (list String (string-join fields ",") (format-f64 assembly)
+      (format-f64 baseline) (format-f64 ratio)) ",")))
+
+(def compare () ((probe String) (name String) (asm-times (List F64))
+                 (base-times (List F64)) (ratios (List F64))) (Result Unit)
+  (begin
+    (let n (u32-to-i64 (list-len ratios)))
+    (if (i64-equal n +10)
+      (ok (row (list String name "median" "" "" "" "")
+          (median-ten asm-times) (median-ten base-times) (median-ten ratios)))
+      (begin
+        (let parity (i64-rem n +2))
+        (let order (if (i64-equal (field parity 1) +0) "ab" "ba"))
+        (let-ok sample (read-pair (string-concat probe "") (string-concat name "")
+            (string-concat order "")))
+        (let calls (field sample 0))
+        (let a (field (field sample 1) 0))
+        (let b (field (field sample 1) 1))
+        (let assembly (f64-div (i64-to-f64 a) (i64-to-f64 calls)))
+        (let baseline (f64-div (i64-to-f64 b) (i64-to-f64 calls)))
+        ;; Keep the pairing. The median of ratios can differ from the ratio of medians.
+        (let ratio (f64-div (i64-to-f64 b) (i64-to-f64 a)))
+        (drop (row (list String (string-concat name "") (format-i64 (i64-add n +1)) order
+            (format-i64 calls) (format-i64 a) (format-i64 b)) assembly baseline ratio))
+        (compare probe name (list-push asm-times assembly) (list-push base-times baseline)
+            (list-push ratios ratio))))))
+
+(def variant () ((probe String) (name String)) (Result Unit)
+  (compare probe name (list F64) (list F64) (list F64)))
+
+(def main () ((probe String)) (Result Unit)
+  (begin
+    (print "name,sample,order,calls,asm_ns,baseline_ns,asm_ns_per_call,baseline_ns_per_call,baseline_over_asm")
+    (let-ok a (variant (string-concat probe "") "256"))
+    (let-ok b (variant (string-concat probe "") "512"))
+    (let-ok c (variant (string-concat probe "") "256-inverse"))
+    (variant probe "512-inverse")))

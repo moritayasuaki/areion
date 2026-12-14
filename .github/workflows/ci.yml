@@ -46,3 +46,13 @@ jobs:
           sudo apt-get install -y libcurl4-openssl-dev libsqlite3-dev wabt
       - run: cargo install --locked --git https://github.com/moritayasuaki/risp --rev 5325c27771397a5d4dabbac9db8e749988c95fa0 risp-interpreter
       - run: make bench bench-wasm
+      - name: Compare assembly with the pinned GMO reference
+        run: |
+          lscpu | grep 'Model name'
+          cc --version
+          make compare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: paired-timings-x86_64
+          path: build/x86_64/compare-*.csv
+          if-no-files-found: error

@@ -1,5 +1,5 @@
-#ifndef AREION_H
-#define AREION_H
+#ifndef AREION_ASM_H
+#define AREION_ASM_H
 
 #include <stdint.h>
 

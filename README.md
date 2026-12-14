@@ -110,6 +110,10 @@ security. [Audit.lean](Audit.lean) rejects unexpected axioms in the main results
 
 ## Measure performance
 
+Use `make compare` to run all four operations against the pinned GMO
+reference implementation on Arm64 or x86-64. See the [comparison report](bench/README.md)
+for both reference entry points, paired timing data and reproduction steps.
+
 Install the [Risp interpreter](https://github.com/moritayasuaki/risp) and
 put `risp` on PATH. On Ubuntu install `libcurl4-openssl-dev` and
 `libsqlite3-dev` first. The first command below installs the revision used in CI.

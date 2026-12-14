@@ -34,13 +34,52 @@ build/$(ARCH)/probe: bench/probe.c include/areion.h $(LIB)
 
 test-risp:
 	$(RISP) check bench/check.risp
-	$(RISP) test bench/test.risp
+	$(RISP) check bench/compare.risp
+	$(RISP) test bench/test.risp bench/test-compare.risp
 
 bench: build/$(ARCH)/probe test test-risp
 	$(RISP) bench/check.risp ./$< $(BENCH_LIMITS)
 
 bench-wasm: test-wasm test-risp
 	$(RISP) bench/check.risp ./wasm/probe.mjs $(BENCH_LIMITS)
+
+# Only the optional comparison downloads an external implementation.
+GMO_REV := acb39e182c1af215f2421ca2f88f5e8cf9ddcf13
+GMO_DIR := build/gmo
+GMO_FILES := areion impl-ref dm md opp-256 opp-512
+GMO_OBJS := $(addprefix build/$(ARCH)/gmo-,$(addsuffix .o,$(GMO_FILES)))
+ifeq ($(ARCH),arm64)
+GMO_ISA := -march=armv8-a+crypto
+else ifeq ($(ARCH),x86_64)
+GMO_ISA := -march=native -mtune=native
+endif
+
+.PHONY: reference compare
+reference: | build
+	@test -n "$(GMO_ISA)" || { echo 'GMO requires Arm64 AES or x86-64 AES-NI' >&2; exit 1; }
+	@if [ ! -d "$(GMO_DIR)/.git" ]; then \
+	  git clone --no-checkout https://github.com/gmo-ierae/low-latency-crypto-areion.git $(GMO_DIR) && \
+	  git -C $(GMO_DIR) checkout --detach $(GMO_REV); \
+	fi
+	@test "$$(git -C $(GMO_DIR) rev-parse HEAD)" = $(GMO_REV) && \
+	  test -z "$$(git -C $(GMO_DIR) status --porcelain)" || \
+	  { echo 'Expected a clean $(GMO_DIR) at $(GMO_REV)' >&2; exit 1; }
+
+build/$(ARCH)/gmo-%.o: reference | build/$(ARCH)
+	$(CC) -O3 $(GMO_ISA) -I$(GMO_DIR)/include -c $(GMO_DIR)/ref/$*.c -o $@
+
+build/$(ARCH)/compare-words: REF_API := -DGMO_WORDS
+build/$(ARCH)/compare-words build/$(ARCH)/compare-bytes: bench/compare.c include/areion.h $(GMO_OBJS) $(LIB)
+	$(CC) -O3 $(GMO_ISA) $(WARN) -std=c11 -isystem $(GMO_DIR)/ref -isystem $(GMO_DIR)/include \
+	  $(REF_API) $< $(GMO_OBJS) $(LIB) $(LDFLAGS) -o $@
+
+compare: test test-risp build/$(ARCH)/compare-words build/$(ARCH)/compare-bytes
+	@set -eu; for api in words bytes; do \
+	  file=build/$(ARCH)/compare-$$api.csv; \
+	  $(RISP) bench/compare.risp ./build/$(ARCH)/compare-$$api > "$$file.tmp"; \
+	  mv "$$file.tmp" "$$file"; echo "GMO $$api ($$file)"; \
+	  awk -F, 'NR == 1 || $$2 == "median"' "$$file"; \
+	done
 
 proofs:
 	lake build
