@@ -1299,358 +1299,254 @@ SYM(areion512_inverse_x8):
     vaesimc %xmm5, %xmm5
     vaesimc %xmm9, %xmm9
     vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
+    vaesenclast Lwide_zero(%rip), %xmm0, %xmm0
+    vaesenclast Lwide_zero(%rip), %xmm4, %xmm4
+    vaesenclast Lwide_zero(%rip), %xmm8, %xmm8
+    vaesenclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc14(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc14(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc14(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc14(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc13(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc13(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc13(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc13(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc12(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc12(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc12(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc12(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc11(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc11(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc11(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc11(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc10(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc10(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc10(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc10(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc9(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc9(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc9(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc9(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc8(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc8(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc8(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc8(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc7(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc7(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc7(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc7(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc6(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc6(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc6(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc6(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc5(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc5(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc5(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc5(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc4(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc4(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc4(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc4(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc3(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc3(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc3(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc3(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc2(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc2(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc2(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc2(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc1(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc1(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc1(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc1(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc0(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc0(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc0(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc0(%rip), %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
+    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
+    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
+    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
+    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
+    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
+    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
+    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
+    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
+    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
+    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
+    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
+    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
@@ -1691,358 +1587,254 @@ SYM(areion512_inverse_x8):
     vaesimc %xmm5, %xmm5
     vaesimc %xmm9, %xmm9
     vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
+    vaesenclast Lwide_zero(%rip), %xmm0, %xmm0
+    vaesenclast Lwide_zero(%rip), %xmm4, %xmm4
+    vaesenclast Lwide_zero(%rip), %xmm8, %xmm8
+    vaesenclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc14(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc14(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc14(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc14(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc13(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc13(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc13(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc13(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc12(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc12(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc12(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc12(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc11(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc11(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc11(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc11(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc10(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc10(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc10(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc10(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc9(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc9(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc9(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc9(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc8(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc8(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc8(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc8(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc7(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc7(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc7(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc7(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc6(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc6(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc6(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc6(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc5(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc5(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc5(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc5(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc4(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc4(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc4(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc4(%rip), %xmm15, %xmm15
+    vaesdec %xmm1, %xmm2, %xmm2
+    vaesdec %xmm5, %xmm6, %xmm6
+    vaesdec %xmm9, %xmm10, %xmm10
+    vaesdec %xmm13, %xmm14, %xmm14
     vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
-    vaesenc %xmm2, %xmm1, %xmm2
-    vaesenc %xmm6, %xmm5, %xmm6
-    vaesenc %xmm10, %xmm9, %xmm10
-    vaesenc %xmm14, %xmm13, %xmm14
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8
     vaesenc %xmm12, %xmm15, %xmm12
-    vaesimc %xmm2, %xmm2
-    vaesimc %xmm6, %xmm6
-    vaesimc %xmm10, %xmm10
-    vaesimc %xmm14, %xmm14
-    vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
-    vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
-    vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
-    vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
     vaesdeclast Lwide_rc3(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_rc3(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_rc3(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_rc3(%rip), %xmm14, %xmm14
+    vaesdec %xmm0, %xmm1, %xmm1
+    vaesdec %xmm4, %xmm5, %xmm5
+    vaesdec %xmm8, %xmm9, %xmm9
+    vaesdec %xmm12, %xmm13, %xmm13
     vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
     vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
     vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
     vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
-    vaesenc %xmm1, %xmm0, %xmm1
-    vaesenc %xmm5, %xmm4, %xmm5
-    vaesenc %xmm9, %xmm8, %xmm9
-    vaesenc %xmm13, %xmm12, %xmm13
     vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm7, %xmm6, %xmm7
     vaesenc %xmm11, %xmm10, %xmm11
     vaesenc %xmm15, %xmm14, %xmm15
-    vaesimc %xmm1, %xmm1
-    vaesimc %xmm5, %xmm5
-    vaesimc %xmm9, %xmm9
-    vaesimc %xmm13, %xmm13
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesdeclast Lwide_rc2(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_rc2(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_rc2(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_rc2(%rip), %xmm13, %xmm13
+    vaesdec %xmm3, %xmm0, %xmm0
+    vaesdec %xmm7, %xmm4, %xmm4
+    vaesdec %xmm11, %xmm8, %xmm8
+    vaesdec %xmm15, %xmm12, %xmm12
     vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
     vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
     vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
     vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
-    vaesenc %xmm0, %xmm3, %xmm0
-    vaesenc %xmm4, %xmm7, %xmm4
-    vaesenc %xmm8, %xmm11, %xmm8
-    vaesenc %xmm12, %xmm15, %xmm12
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
-    vaesimc %xmm0, %xmm0
-    vaesimc %xmm4, %xmm4
-    vaesimc %xmm8, %xmm8
-    vaesimc %xmm12, %xmm12
-    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
-    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
-    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
-    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesdeclast Lwide_rc1(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_rc1(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_rc1(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_rc1(%rip), %xmm12, %xmm12
+    vaesdec %xmm2, %xmm3, %xmm3
+    vaesdec %xmm6, %xmm7, %xmm7
+    vaesdec %xmm10, %xmm11, %xmm11
+    vaesdec %xmm14, %xmm15, %xmm15
     vaesdeclast Lwide_zero(%rip), %xmm0, %xmm0
     vaesdeclast Lwide_zero(%rip), %xmm4, %xmm4
     vaesdeclast Lwide_zero(%rip), %xmm8, %xmm8
     vaesdeclast Lwide_zero(%rip), %xmm12, %xmm12
-    vaesenc %xmm3, %xmm2, %xmm3
-    vaesenc %xmm7, %xmm6, %xmm7
-    vaesenc %xmm11, %xmm10, %xmm11
-    vaesenc %xmm15, %xmm14, %xmm15
     vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm5, %xmm4, %xmm5
     vaesenc %xmm9, %xmm8, %xmm9
     vaesenc %xmm13, %xmm12, %xmm13
-    vaesimc %xmm3, %xmm3
-    vaesimc %xmm7, %xmm7
-    vaesimc %xmm11, %xmm11
-    vaesimc %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
-    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
-    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
-    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
     vaesdeclast Lwide_rc0(%rip), %xmm3, %xmm3
     vaesdeclast Lwide_rc0(%rip), %xmm7, %xmm7
     vaesdeclast Lwide_rc0(%rip), %xmm11, %xmm11
     vaesdeclast Lwide_rc0(%rip), %xmm15, %xmm15
-    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
-    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
-    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
-    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
+    vaesdeclast Lwide_zero(%rip), %xmm1, %xmm1
+    vaesdeclast Lwide_zero(%rip), %xmm5, %xmm5
+    vaesdeclast Lwide_zero(%rip), %xmm9, %xmm9
+    vaesdeclast Lwide_zero(%rip), %xmm13, %xmm13
+    vaesdeclast Lwide_zero(%rip), %xmm2, %xmm2
+    vaesdeclast Lwide_zero(%rip), %xmm6, %xmm6
+    vaesdeclast Lwide_zero(%rip), %xmm10, %xmm10
+    vaesdeclast Lwide_zero(%rip), %xmm14, %xmm14
     vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm6, %xmm5, %xmm6
     vaesenc %xmm10, %xmm9, %xmm10
     vaesenc %xmm14, %xmm13, %xmm14
+    vaesdeclast Lwide_zero(%rip), %xmm3, %xmm3
+    vaesdeclast Lwide_zero(%rip), %xmm7, %xmm7
+    vaesdeclast Lwide_zero(%rip), %xmm11, %xmm11
+    vaesdeclast Lwide_zero(%rip), %xmm15, %xmm15
     vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm4, %xmm7, %xmm4
     vaesenc %xmm8, %xmm11, %xmm8

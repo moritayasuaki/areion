@@ -184,94 +184,68 @@ SYM(areion512_inverse):
     vmovdqu 48(%rsi), %xmm3
     vpxor %xmm7, %xmm7, %xmm7
     vaesimc %xmm1, %xmm1
-    vaesdeclast %xmm7, %xmm3, %xmm3
+    vaesenclast %xmm7, %xmm0, %xmm0
     vaesdeclast Lareion_rc14(%rip), %xmm1, %xmm1
+    vaesdec %xmm3, %xmm0, %xmm0
     vaesdeclast %xmm7, %xmm1, %xmm1
-    vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm2, %xmm1, %xmm2
-    vaesimc %xmm0, %xmm0
-    vaesdeclast %xmm7, %xmm2, %xmm2
     vaesdeclast Lareion_rc13(%rip), %xmm0, %xmm0
+    vaesdec %xmm2, %xmm3, %xmm3
     vaesdeclast %xmm7, %xmm0, %xmm0
-    vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm1, %xmm0, %xmm1
-    vaesimc %xmm3, %xmm3
-    vaesdeclast %xmm7, %xmm1, %xmm1
     vaesdeclast Lareion_rc12(%rip), %xmm3, %xmm3
+    vaesdec %xmm1, %xmm2, %xmm2
     vaesdeclast %xmm7, %xmm3, %xmm3
-    vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm0, %xmm3, %xmm0
-    vaesimc %xmm2, %xmm2
-    vaesdeclast %xmm7, %xmm0, %xmm0
     vaesdeclast Lareion_rc11(%rip), %xmm2, %xmm2
+    vaesdec %xmm0, %xmm1, %xmm1
     vaesdeclast %xmm7, %xmm2, %xmm2
-    vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm3, %xmm2, %xmm3
-    vaesimc %xmm1, %xmm1
-    vaesdeclast %xmm7, %xmm3, %xmm3
     vaesdeclast Lareion_rc10(%rip), %xmm1, %xmm1
+    vaesdec %xmm3, %xmm0, %xmm0
     vaesdeclast %xmm7, %xmm1, %xmm1
-    vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm2, %xmm1, %xmm2
-    vaesimc %xmm0, %xmm0
-    vaesdeclast %xmm7, %xmm2, %xmm2
     vaesdeclast Lareion_rc9(%rip), %xmm0, %xmm0
+    vaesdec %xmm2, %xmm3, %xmm3
     vaesdeclast %xmm7, %xmm0, %xmm0
-    vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm1, %xmm0, %xmm1
-    vaesimc %xmm3, %xmm3
-    vaesdeclast %xmm7, %xmm1, %xmm1
     vaesdeclast Lareion_rc8(%rip), %xmm3, %xmm3
+    vaesdec %xmm1, %xmm2, %xmm2
     vaesdeclast %xmm7, %xmm3, %xmm3
-    vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm0, %xmm3, %xmm0
-    vaesimc %xmm2, %xmm2
-    vaesdeclast %xmm7, %xmm0, %xmm0
     vaesdeclast Lareion_rc7(%rip), %xmm2, %xmm2
+    vaesdec %xmm0, %xmm1, %xmm1
     vaesdeclast %xmm7, %xmm2, %xmm2
-    vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm3, %xmm2, %xmm3
-    vaesimc %xmm1, %xmm1
-    vaesdeclast %xmm7, %xmm3, %xmm3
     vaesdeclast Lareion_rc6(%rip), %xmm1, %xmm1
+    vaesdec %xmm3, %xmm0, %xmm0
     vaesdeclast %xmm7, %xmm1, %xmm1
-    vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm2, %xmm1, %xmm2
-    vaesimc %xmm0, %xmm0
-    vaesdeclast %xmm7, %xmm2, %xmm2
     vaesdeclast Lareion_rc5(%rip), %xmm0, %xmm0
+    vaesdec %xmm2, %xmm3, %xmm3
     vaesdeclast %xmm7, %xmm0, %xmm0
-    vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm1, %xmm0, %xmm1
-    vaesimc %xmm3, %xmm3
-    vaesdeclast %xmm7, %xmm1, %xmm1
     vaesdeclast Lareion_rc4(%rip), %xmm3, %xmm3
+    vaesdec %xmm1, %xmm2, %xmm2
     vaesdeclast %xmm7, %xmm3, %xmm3
-    vaesenc %xmm2, %xmm1, %xmm2
     vaesenc %xmm0, %xmm3, %xmm0
-    vaesimc %xmm2, %xmm2
-    vaesdeclast %xmm7, %xmm0, %xmm0
     vaesdeclast Lareion_rc3(%rip), %xmm2, %xmm2
+    vaesdec %xmm0, %xmm1, %xmm1
     vaesdeclast %xmm7, %xmm2, %xmm2
-    vaesenc %xmm1, %xmm0, %xmm1
     vaesenc %xmm3, %xmm2, %xmm3
-    vaesimc %xmm1, %xmm1
-    vaesdeclast %xmm7, %xmm3, %xmm3
     vaesdeclast Lareion_rc2(%rip), %xmm1, %xmm1
+    vaesdec %xmm3, %xmm0, %xmm0
     vaesdeclast %xmm7, %xmm1, %xmm1
-    vaesenc %xmm0, %xmm3, %xmm0
     vaesenc %xmm2, %xmm1, %xmm2
-    vaesimc %xmm0, %xmm0
-    vaesdeclast %xmm7, %xmm2, %xmm2
     vaesdeclast Lareion_rc1(%rip), %xmm0, %xmm0
+    vaesdec %xmm2, %xmm3, %xmm3
     vaesdeclast %xmm7, %xmm0, %xmm0
-    vaesenc %xmm3, %xmm2, %xmm3
     vaesenc %xmm1, %xmm0, %xmm1
-    vaesimc %xmm3, %xmm3
-    vaesdeclast %xmm7, %xmm1, %xmm1
     vaesdeclast Lareion_rc0(%rip), %xmm3, %xmm3
-    vaesdeclast %xmm7, %xmm3, %xmm3
+    vaesdeclast %xmm7, %xmm1, %xmm1
+    vaesdeclast %xmm7, %xmm2, %xmm2
     vaesenc %xmm2, %xmm1, %xmm2
+    vaesdeclast %xmm7, %xmm3, %xmm3
     vaesenc %xmm0, %xmm3, %xmm0
     vmovdqu %xmm1, 0(%rdi)
     vmovdqu %xmm2, 16(%rdi)

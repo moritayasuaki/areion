@@ -12,13 +12,13 @@ namespace Areion.Wide
 cancel the substitution and leave exactly the inverse column mixing. -/
 def expand (i : Instr) : List Instr :=
   match i.op with
-  | .imc => [⟨.last, i.dst, .zero⟩, ⟨.dec, i.dst, .zero⟩]
+  | .imc => [⟨.last, i.dst, .zero⟩, ⟨.decPost, i.dst, .zero⟩]
   | _ => [i]
 
 def expandRow (row : Row) : Row := { row with ops := row.ops.flatMap expand }
 
 private def admissible (i : Instr) : Bool :=
-  i.dst != .zero && i.op != .dec && (i.op != .imc || i.dst == i.src)
+  i.dst != .zero && (i.op != .imc || i.dst == i.src)
 
 private theorem valid_ops (w : Width) (dir : Direction) :
     (program .x86_vex w dir).1.all (fun row => row.ops.all admissible) = true := by
@@ -34,14 +34,8 @@ variable {n : Nat}
 
 def project (v : VecFile n) (l : Fin n) : File := fun r => v r l
 
--- On x86 AESDEC adds the key *after* inverse column mixing.
-private def simdOp (op : Op) (x y : Block) :=
-  match op with
-  | .dec => invMix (invSubShift x) ^^^ y
-  | _ => applyOp op x y
-
 def executeVec (v : VecFile n) (i : Instr) : VecFile n :=
-  fun r l => if r = i.dst then simdOp i.op (v i.input l) (v i.src l) else v r l
+  fun r l => if r = i.dst then applyOp i.op (v i.input l) (v i.src l) else v r l
 
 def runVec (v : VecFile n) (row : Row) : VecFile n :=
   let start : VecFile n := fun r l => if r = .key then row.rc else v r l
@@ -54,7 +48,7 @@ private theorem one_correct (v : VecFile n) (l : Fin n) (hz : v .zero l = 0)
   cases op <;> simp [admissible] at h <;> try rfl
   obtain ⟨hd, rfl⟩ := h
   funext r
-  by_cases hr : r = d <;> simp [hr, project, expand, executeVec, execute, simdOp, Instr.input, applyOp, hz,
+  by_cases hr : r = d <;> simp [hr, project, expand, executeVec, execute, Instr.input, applyOp, hz,
     Ne.symm hd]
 
 private theorem ops_correct (v : VecFile n) (l : Fin n) (hz : v .zero l = 0)
@@ -72,7 +66,7 @@ private theorem ops_correct (v : VecFile n) (l : Fin n) (hz : v .zero l = 0)
     have next : (expand i).foldl executeVec v .zero l = 0 := by
       change project _ l .zero = 0
       rw [eq]
-      exact (if_neg (Ne.symm ha.1.1)).trans hz
+      exact (if_neg (Ne.symm ha.1)).trans hz
     simp only [List.flatMap_cons, List.foldl_append, List.foldl_cons]
     rw [← eq]
     exact ih _ next h.2

@@ -49,7 +49,7 @@ def arithmetic (m : Mode) (w : Width) (rows : List Row) : IO Unit := do
         | .last => "vaesenclast"
         | .dlast => "vaesdeclast"
         | .imc => "vaesimc"
-        | .dec => "vaesdec"
+        | .decPost => "vaesdec"
         | _ => ".error"
       for g in [:m.groups] do
         let reg := fun r => m.vec ++ toString (slot w g r)

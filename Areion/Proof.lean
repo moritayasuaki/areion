@@ -20,6 +20,7 @@ def applyOp (op : Op) (x y : Block) : Block :=
   | .enc | .encFrom _ => mix (subShift x) ^^^ y
   | .last => subShift x ^^^ y
   | .dlast => invSubShift x ^^^ y
+  | .decPost => invMix (invSubShift x) ^^^ y
   | .dec => invMix (invSubShift x ^^^ y) -- RISC-V VAESDM
 
 def execute (f : File) (i : Instr) : File :=
@@ -60,6 +61,7 @@ def unprime (cpu : CPU) (w : Width) (dir : Direction) (primed : Bool) (s : State
     match cpu, dir, w with
     | .arm64, .forward, .w256 => ⟨invSubShift s.a, s.b, s.c, s.d⟩
     | .arm64, .forward, .w512 => ⟨invSubShift s.a, s.b, invSubShift s.c, s.d⟩
+    | .x86_vex, .inverse, .w512 => ⟨invSubShift s.a, mix s.b, s.c, s.d⟩
     | _, _, _ => s
   else s
 
@@ -73,7 +75,7 @@ theorem row_correct (cpu : CPU) (w : Width) (dir : Direction) (p : Layout)
   all_goals
     cases cpu <;> cases dir <;> cases primed <;> cases more <;>
       simp [unprime, runRow, body, arm, postXor, vex, initial, rotate, view,
-        execute, Instr.input, applyOp, step, hz, BitVec.xor_comm]
+        execute, Instr.input, applyOp, step, hz, BitVec.xor_comm, mix_xor]
 
 theorem schedule_correct (cpu : CPU) (w : Width) (dir : Direction)
     (ks : List Block) (p : Layout) (hp : valid w p) (f : File) (hz : f .zero = 0)

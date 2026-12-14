@@ -6,7 +6,7 @@ import Lean
 open Lean in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  for decl in [``Areion.key_walk, ``Areion.vex_keys,
+  for decl in [``Areion.mix_xor, ``Areion.invMix_xor, ``Areion.key_walk, ``Areion.vex_keys,
       ``Areion.Wide.initialized, ``Areion.Wide.vector_correct, ``Areion.Wide.packing_bijective,
       ``Areion.Wide.eight_correct, ``Areion.Wide.exact_coverage, ``Areion.Wide.column_bounds,
       ``Areion.Wide.disjoint, ``Areion.Wide.zmm_layout, ``Areion.Wide.zmm_offset,

@@ -31,7 +31,7 @@ def render (cpu : CPU) (label : String) (i : Instr) : String :=
     let key := if i.src == .key then s!"{label}(%rip)" else s!"%xmm{b}"
     let mnemonic := match i.op with
       | .encFrom _ | .enc => "vaesenc" | .last => "vaesenclast"
-      | .dlast => "vaesdeclast" | .imc => "vaesimc" | _ => ".error"
+      | .decPost => "vaesdec" | .dlast => "vaesdeclast" | .imc => "vaesimc" | _ => ".error"
     if i.op == .imc then s!"{mnemonic} {key}, %xmm{a}"
     else s!"{mnemonic} {key}, %xmm{reg i.input}, %xmm{a}"
   | .riscv64 =>

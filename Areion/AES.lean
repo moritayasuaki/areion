@@ -131,6 +131,21 @@ private def square := columns (mapRow (fun a _ c _ => squareRow a c))
 /-- AES InvMixColumns (AESIMC). The matrix has order four, so its cube is its inverse. -/
 def invMix (x : Block) : Block := mix (mix (mix x))
 
+private theorem row_xor (a b c d e f g h : Byte) :
+    row (a ^^^ e) (b ^^^ f) (c ^^^ g) (d ^^^ h) = row a b c d ^^^ row e f g h := by
+  simp only [row, xtime_xor]
+  ac_rfl
+
+private theorem pack_xor {n : Nat} (a b c d e f g h : BitVec n) :
+    pack (a ^^^ e) (b ^^^ f) (c ^^^ g) (d ^^^ h) = pack a b c d ^^^ pack e f g h := by
+  simp only [pack, BitVec.xor_append]
+
+theorem mix_xor (x y : Block) : mix (x ^^^ y) = mix x ^^^ mix y := by
+  simp only [mix, columns, mapRow, BitVec.extractLsb'_xor, row_xor, pack_xor]
+
+theorem invMix_xor (x y : Block) : invMix (x ^^^ y) = invMix x ^^^ invMix y := by
+  simp only [invMix, mix_xor]
+
 private theorem mix_mix (x : Block) : mix (mix x) = square x := by
   simp (disch := decide) only [mix, square, columns, mapRow, pack,
     BitVec.extractLsb'_append_eq_of_le, BitVec.extractLsb'_append_eq_of_add_le, extract_self, row_row]

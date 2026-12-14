@@ -761,414 +761,254 @@ SYM(areion512_inverse_x8):
     vaesdec Lwide_zero(%rip), %ymm5, %ymm5
     vaesdec Lwide_zero(%rip), %ymm9, %ymm9
     vaesdec Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
+    vaesenclast Lwide_zero(%rip), %ymm0, %ymm0
+    vaesenclast Lwide_zero(%rip), %ymm4, %ymm4
+    vaesenclast Lwide_zero(%rip), %ymm8, %ymm8
+    vaesenclast Lwide_zero(%rip), %ymm12, %ymm12
     vaesdeclast Lwide_rc14(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_rc14(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_rc14(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_rc14(%rip), %ymm13, %ymm13
+    vaesdec %ymm3, %ymm0, %ymm0
+    vaesdec %ymm7, %ymm4, %ymm4
+    vaesdec %ymm11, %ymm8, %ymm8
+    vaesdec %ymm15, %ymm12, %ymm12
     vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesenc %ymm0, %ymm3, %ymm0
-    vaesenc %ymm4, %ymm7, %ymm4
-    vaesenc %ymm8, %ymm11, %ymm8
-    vaesenc %ymm12, %ymm15, %ymm12
     vaesenc %ymm2, %ymm1, %ymm2
     vaesenc %ymm6, %ymm5, %ymm6
     vaesenc %ymm10, %ymm9, %ymm10
     vaesenc %ymm14, %ymm13, %ymm14
-    vaesenclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesenclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesenclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesenclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdec Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdec Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdec Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdec Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
     vaesdeclast Lwide_rc13(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_rc13(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_rc13(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_rc13(%rip), %ymm12, %ymm12
+    vaesdec %ymm2, %ymm3, %ymm3
+    vaesdec %ymm6, %ymm7, %ymm7
+    vaesdec %ymm10, %ymm11, %ymm11
+    vaesdec %ymm14, %ymm15, %ymm15
     vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesenc %ymm3, %ymm2, %ymm3
-    vaesenc %ymm7, %ymm6, %ymm7
-    vaesenc %ymm11, %ymm10, %ymm11
-    vaesenc %ymm15, %ymm14, %ymm15
     vaesenc %ymm1, %ymm0, %ymm1
     vaesenc %ymm5, %ymm4, %ymm5
     vaesenc %ymm9, %ymm8, %ymm9
     vaesenc %ymm13, %ymm12, %ymm13
-    vaesenclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesenclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesenclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesenclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdec Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdec Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdec Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdec Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
     vaesdeclast Lwide_rc12(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_rc12(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_rc12(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_rc12(%rip), %ymm15, %ymm15
+    vaesdec %ymm1, %ymm2, %ymm2
+    vaesdec %ymm5, %ymm6, %ymm6
+    vaesdec %ymm9, %ymm10, %ymm10
+    vaesdec %ymm13, %ymm14, %ymm14
     vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesenc %ymm2, %ymm1, %ymm2
-    vaesenc %ymm6, %ymm5, %ymm6
-    vaesenc %ymm10, %ymm9, %ymm10
-    vaesenc %ymm14, %ymm13, %ymm14
     vaesenc %ymm0, %ymm3, %ymm0
     vaesenc %ymm4, %ymm7, %ymm4
     vaesenc %ymm8, %ymm11, %ymm8
     vaesenc %ymm12, %ymm15, %ymm12
-    vaesenclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesenclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesenclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesenclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdec Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdec Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdec Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdec Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
     vaesdeclast Lwide_rc11(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_rc11(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_rc11(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_rc11(%rip), %ymm14, %ymm14
+    vaesdec %ymm0, %ymm1, %ymm1
+    vaesdec %ymm4, %ymm5, %ymm5
+    vaesdec %ymm8, %ymm9, %ymm9
+    vaesdec %ymm12, %ymm13, %ymm13
     vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesenc %ymm1, %ymm0, %ymm1
-    vaesenc %ymm5, %ymm4, %ymm5
-    vaesenc %ymm9, %ymm8, %ymm9
-    vaesenc %ymm13, %ymm12, %ymm13
     vaesenc %ymm3, %ymm2, %ymm3
     vaesenc %ymm7, %ymm6, %ymm7
     vaesenc %ymm11, %ymm10, %ymm11
     vaesenc %ymm15, %ymm14, %ymm15
-    vaesenclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesenclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesenclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesenclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdec Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdec Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdec Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdec Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
     vaesdeclast Lwide_rc10(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_rc10(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_rc10(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_rc10(%rip), %ymm13, %ymm13
+    vaesdec %ymm3, %ymm0, %ymm0
+    vaesdec %ymm7, %ymm4, %ymm4
+    vaesdec %ymm11, %ymm8, %ymm8
+    vaesdec %ymm15, %ymm12, %ymm12
     vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesenc %ymm0, %ymm3, %ymm0
-    vaesenc %ymm4, %ymm7, %ymm4
-    vaesenc %ymm8, %ymm11, %ymm8
-    vaesenc %ymm12, %ymm15, %ymm12
     vaesenc %ymm2, %ymm1, %ymm2
     vaesenc %ymm6, %ymm5, %ymm6
     vaesenc %ymm10, %ymm9, %ymm10
     vaesenc %ymm14, %ymm13, %ymm14
-    vaesenclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesenclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesenclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesenclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdec Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdec Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdec Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdec Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
     vaesdeclast Lwide_rc9(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_rc9(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_rc9(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_rc9(%rip), %ymm12, %ymm12
+    vaesdec %ymm2, %ymm3, %ymm3
+    vaesdec %ymm6, %ymm7, %ymm7
+    vaesdec %ymm10, %ymm11, %ymm11
+    vaesdec %ymm14, %ymm15, %ymm15
     vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesenc %ymm3, %ymm2, %ymm3
-    vaesenc %ymm7, %ymm6, %ymm7
-    vaesenc %ymm11, %ymm10, %ymm11
-    vaesenc %ymm15, %ymm14, %ymm15
     vaesenc %ymm1, %ymm0, %ymm1
     vaesenc %ymm5, %ymm4, %ymm5
     vaesenc %ymm9, %ymm8, %ymm9
     vaesenc %ymm13, %ymm12, %ymm13
-    vaesenclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesenclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesenclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesenclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdec Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdec Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdec Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdec Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
     vaesdeclast Lwide_rc8(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_rc8(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_rc8(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_rc8(%rip), %ymm15, %ymm15
+    vaesdec %ymm1, %ymm2, %ymm2
+    vaesdec %ymm5, %ymm6, %ymm6
+    vaesdec %ymm9, %ymm10, %ymm10
+    vaesdec %ymm13, %ymm14, %ymm14
     vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesenc %ymm2, %ymm1, %ymm2
-    vaesenc %ymm6, %ymm5, %ymm6
-    vaesenc %ymm10, %ymm9, %ymm10
-    vaesenc %ymm14, %ymm13, %ymm14
     vaesenc %ymm0, %ymm3, %ymm0
     vaesenc %ymm4, %ymm7, %ymm4
     vaesenc %ymm8, %ymm11, %ymm8
     vaesenc %ymm12, %ymm15, %ymm12
-    vaesenclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesenclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesenclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesenclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdec Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdec Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdec Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdec Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
     vaesdeclast Lwide_rc7(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_rc7(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_rc7(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_rc7(%rip), %ymm14, %ymm14
+    vaesdec %ymm0, %ymm1, %ymm1
+    vaesdec %ymm4, %ymm5, %ymm5
+    vaesdec %ymm8, %ymm9, %ymm9
+    vaesdec %ymm12, %ymm13, %ymm13
     vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesenc %ymm1, %ymm0, %ymm1
-    vaesenc %ymm5, %ymm4, %ymm5
-    vaesenc %ymm9, %ymm8, %ymm9
-    vaesenc %ymm13, %ymm12, %ymm13
     vaesenc %ymm3, %ymm2, %ymm3
     vaesenc %ymm7, %ymm6, %ymm7
     vaesenc %ymm11, %ymm10, %ymm11
     vaesenc %ymm15, %ymm14, %ymm15
-    vaesenclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesenclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesenclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesenclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdec Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdec Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdec Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdec Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
     vaesdeclast Lwide_rc6(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_rc6(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_rc6(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_rc6(%rip), %ymm13, %ymm13
+    vaesdec %ymm3, %ymm0, %ymm0
+    vaesdec %ymm7, %ymm4, %ymm4
+    vaesdec %ymm11, %ymm8, %ymm8
+    vaesdec %ymm15, %ymm12, %ymm12
     vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesenc %ymm0, %ymm3, %ymm0
-    vaesenc %ymm4, %ymm7, %ymm4
-    vaesenc %ymm8, %ymm11, %ymm8
-    vaesenc %ymm12, %ymm15, %ymm12
     vaesenc %ymm2, %ymm1, %ymm2
     vaesenc %ymm6, %ymm5, %ymm6
     vaesenc %ymm10, %ymm9, %ymm10
     vaesenc %ymm14, %ymm13, %ymm14
-    vaesenclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesenclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesenclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesenclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdec Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdec Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdec Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdec Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
     vaesdeclast Lwide_rc5(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_rc5(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_rc5(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_rc5(%rip), %ymm12, %ymm12
+    vaesdec %ymm2, %ymm3, %ymm3
+    vaesdec %ymm6, %ymm7, %ymm7
+    vaesdec %ymm10, %ymm11, %ymm11
+    vaesdec %ymm14, %ymm15, %ymm15
     vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesenc %ymm3, %ymm2, %ymm3
-    vaesenc %ymm7, %ymm6, %ymm7
-    vaesenc %ymm11, %ymm10, %ymm11
-    vaesenc %ymm15, %ymm14, %ymm15
     vaesenc %ymm1, %ymm0, %ymm1
     vaesenc %ymm5, %ymm4, %ymm5
     vaesenc %ymm9, %ymm8, %ymm9
     vaesenc %ymm13, %ymm12, %ymm13
-    vaesenclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesenclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesenclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesenclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdec Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdec Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdec Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdec Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
     vaesdeclast Lwide_rc4(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_rc4(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_rc4(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_rc4(%rip), %ymm15, %ymm15
+    vaesdec %ymm1, %ymm2, %ymm2
+    vaesdec %ymm5, %ymm6, %ymm6
+    vaesdec %ymm9, %ymm10, %ymm10
+    vaesdec %ymm13, %ymm14, %ymm14
     vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesenc %ymm2, %ymm1, %ymm2
-    vaesenc %ymm6, %ymm5, %ymm6
-    vaesenc %ymm10, %ymm9, %ymm10
-    vaesenc %ymm14, %ymm13, %ymm14
     vaesenc %ymm0, %ymm3, %ymm0
     vaesenc %ymm4, %ymm7, %ymm4
     vaesenc %ymm8, %ymm11, %ymm8
     vaesenc %ymm12, %ymm15, %ymm12
-    vaesenclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesenclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesenclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesenclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdec Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdec Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdec Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdec Lwide_zero(%rip), %ymm14, %ymm14
-    vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
     vaesdeclast Lwide_rc3(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_rc3(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_rc3(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_rc3(%rip), %ymm14, %ymm14
+    vaesdec %ymm0, %ymm1, %ymm1
+    vaesdec %ymm4, %ymm5, %ymm5
+    vaesdec %ymm8, %ymm9, %ymm9
+    vaesdec %ymm12, %ymm13, %ymm13
     vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
     vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
     vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
     vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
-    vaesenc %ymm1, %ymm0, %ymm1
-    vaesenc %ymm5, %ymm4, %ymm5
-    vaesenc %ymm9, %ymm8, %ymm9
-    vaesenc %ymm13, %ymm12, %ymm13
     vaesenc %ymm3, %ymm2, %ymm3
     vaesenc %ymm7, %ymm6, %ymm7
     vaesenc %ymm11, %ymm10, %ymm11
     vaesenc %ymm15, %ymm14, %ymm15
-    vaesenclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesenclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesenclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesenclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdec Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdec Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdec Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdec Lwide_zero(%rip), %ymm13, %ymm13
-    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
     vaesdeclast Lwide_rc2(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_rc2(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_rc2(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_rc2(%rip), %ymm13, %ymm13
+    vaesdec %ymm3, %ymm0, %ymm0
+    vaesdec %ymm7, %ymm4, %ymm4
+    vaesdec %ymm11, %ymm8, %ymm8
+    vaesdec %ymm15, %ymm12, %ymm12
     vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
     vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
     vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
     vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
-    vaesenc %ymm0, %ymm3, %ymm0
-    vaesenc %ymm4, %ymm7, %ymm4
-    vaesenc %ymm8, %ymm11, %ymm8
-    vaesenc %ymm12, %ymm15, %ymm12
     vaesenc %ymm2, %ymm1, %ymm2
     vaesenc %ymm6, %ymm5, %ymm6
     vaesenc %ymm10, %ymm9, %ymm10
     vaesenc %ymm14, %ymm13, %ymm14
-    vaesenclast Lwide_zero(%rip), %ymm0, %ymm0
-    vaesenclast Lwide_zero(%rip), %ymm4, %ymm4
-    vaesenclast Lwide_zero(%rip), %ymm8, %ymm8
-    vaesenclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdec Lwide_zero(%rip), %ymm0, %ymm0
-    vaesdec Lwide_zero(%rip), %ymm4, %ymm4
-    vaesdec Lwide_zero(%rip), %ymm8, %ymm8
-    vaesdec Lwide_zero(%rip), %ymm12, %ymm12
-    vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
-    vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
-    vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
-    vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
     vaesdeclast Lwide_rc1(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_rc1(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_rc1(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_rc1(%rip), %ymm12, %ymm12
+    vaesdec %ymm2, %ymm3, %ymm3
+    vaesdec %ymm6, %ymm7, %ymm7
+    vaesdec %ymm10, %ymm11, %ymm11
+    vaesdec %ymm14, %ymm15, %ymm15
     vaesdeclast Lwide_zero(%rip), %ymm0, %ymm0
     vaesdeclast Lwide_zero(%rip), %ymm4, %ymm4
     vaesdeclast Lwide_zero(%rip), %ymm8, %ymm8
     vaesdeclast Lwide_zero(%rip), %ymm12, %ymm12
-    vaesenc %ymm3, %ymm2, %ymm3
-    vaesenc %ymm7, %ymm6, %ymm7
-    vaesenc %ymm11, %ymm10, %ymm11
-    vaesenc %ymm15, %ymm14, %ymm15
     vaesenc %ymm1, %ymm0, %ymm1
     vaesenc %ymm5, %ymm4, %ymm5
     vaesenc %ymm9, %ymm8, %ymm9
     vaesenc %ymm13, %ymm12, %ymm13
-    vaesenclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesenclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesenclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesenclast Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdec Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdec Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdec Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdec Lwide_zero(%rip), %ymm15, %ymm15
-    vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
-    vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
-    vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
-    vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
     vaesdeclast Lwide_rc0(%rip), %ymm3, %ymm3
     vaesdeclast Lwide_rc0(%rip), %ymm7, %ymm7
     vaesdeclast Lwide_rc0(%rip), %ymm11, %ymm11
     vaesdeclast Lwide_rc0(%rip), %ymm15, %ymm15
-    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
-    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
-    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
-    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
+    vaesdeclast Lwide_zero(%rip), %ymm1, %ymm1
+    vaesdeclast Lwide_zero(%rip), %ymm5, %ymm5
+    vaesdeclast Lwide_zero(%rip), %ymm9, %ymm9
+    vaesdeclast Lwide_zero(%rip), %ymm13, %ymm13
+    vaesdeclast Lwide_zero(%rip), %ymm2, %ymm2
+    vaesdeclast Lwide_zero(%rip), %ymm6, %ymm6
+    vaesdeclast Lwide_zero(%rip), %ymm10, %ymm10
+    vaesdeclast Lwide_zero(%rip), %ymm14, %ymm14
     vaesenc %ymm2, %ymm1, %ymm2
     vaesenc %ymm6, %ymm5, %ymm6
     vaesenc %ymm10, %ymm9, %ymm10
     vaesenc %ymm14, %ymm13, %ymm14
+    vaesdeclast Lwide_zero(%rip), %ymm3, %ymm3
+    vaesdeclast Lwide_zero(%rip), %ymm7, %ymm7
+    vaesdeclast Lwide_zero(%rip), %ymm11, %ymm11
+    vaesdeclast Lwide_zero(%rip), %ymm15, %ymm15
     vaesenc %ymm0, %ymm3, %ymm0
     vaesenc %ymm4, %ymm7, %ymm4
     vaesenc %ymm8, %ymm11, %ymm8

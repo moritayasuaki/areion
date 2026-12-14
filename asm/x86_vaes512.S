@@ -453,224 +453,144 @@ SYM(areion512_inverse_x8):
     vaesenclast %zmm15, %zmm5, %zmm5
     vaesdec %zmm15, %zmm1, %zmm1
     vaesdec %zmm15, %zmm5, %zmm5
-    vaesdeclast %zmm15, %zmm3, %zmm3
-    vaesdeclast %zmm15, %zmm7, %zmm7
+    vaesenclast %zmm15, %zmm0, %zmm0
+    vaesenclast %zmm15, %zmm4, %zmm4
     vaesdeclast %zmm14, %zmm1, %zmm1
     vaesdeclast %zmm14, %zmm5, %zmm5
+    vaesdec %zmm3, %zmm0, %zmm0
+    vaesdec %zmm7, %zmm4, %zmm4
     vaesdeclast %zmm15, %zmm1, %zmm1
     vaesdeclast %zmm15, %zmm5, %zmm5
-    vaesenc %zmm0, %zmm3, %zmm0
-    vaesenc %zmm4, %zmm7, %zmm4
     vaesenc %zmm2, %zmm1, %zmm2
     vaesenc %zmm6, %zmm5, %zmm6
     vmovdqa64 Lwide_rc13(%rip), %zmm14
-    vaesenclast %zmm15, %zmm0, %zmm0
-    vaesenclast %zmm15, %zmm4, %zmm4
-    vaesdec %zmm15, %zmm0, %zmm0
-    vaesdec %zmm15, %zmm4, %zmm4
-    vaesdeclast %zmm15, %zmm2, %zmm2
-    vaesdeclast %zmm15, %zmm6, %zmm6
     vaesdeclast %zmm14, %zmm0, %zmm0
     vaesdeclast %zmm14, %zmm4, %zmm4
+    vaesdec %zmm2, %zmm3, %zmm3
+    vaesdec %zmm6, %zmm7, %zmm7
     vaesdeclast %zmm15, %zmm0, %zmm0
     vaesdeclast %zmm15, %zmm4, %zmm4
-    vaesenc %zmm3, %zmm2, %zmm3
-    vaesenc %zmm7, %zmm6, %zmm7
     vaesenc %zmm1, %zmm0, %zmm1
     vaesenc %zmm5, %zmm4, %zmm5
     vmovdqa64 Lwide_rc12(%rip), %zmm14
-    vaesenclast %zmm15, %zmm3, %zmm3
-    vaesenclast %zmm15, %zmm7, %zmm7
-    vaesdec %zmm15, %zmm3, %zmm3
-    vaesdec %zmm15, %zmm7, %zmm7
-    vaesdeclast %zmm15, %zmm1, %zmm1
-    vaesdeclast %zmm15, %zmm5, %zmm5
     vaesdeclast %zmm14, %zmm3, %zmm3
     vaesdeclast %zmm14, %zmm7, %zmm7
+    vaesdec %zmm1, %zmm2, %zmm2
+    vaesdec %zmm5, %zmm6, %zmm6
     vaesdeclast %zmm15, %zmm3, %zmm3
     vaesdeclast %zmm15, %zmm7, %zmm7
-    vaesenc %zmm2, %zmm1, %zmm2
-    vaesenc %zmm6, %zmm5, %zmm6
     vaesenc %zmm0, %zmm3, %zmm0
     vaesenc %zmm4, %zmm7, %zmm4
     vmovdqa64 Lwide_rc11(%rip), %zmm14
-    vaesenclast %zmm15, %zmm2, %zmm2
-    vaesenclast %zmm15, %zmm6, %zmm6
-    vaesdec %zmm15, %zmm2, %zmm2
-    vaesdec %zmm15, %zmm6, %zmm6
-    vaesdeclast %zmm15, %zmm0, %zmm0
-    vaesdeclast %zmm15, %zmm4, %zmm4
     vaesdeclast %zmm14, %zmm2, %zmm2
     vaesdeclast %zmm14, %zmm6, %zmm6
+    vaesdec %zmm0, %zmm1, %zmm1
+    vaesdec %zmm4, %zmm5, %zmm5
     vaesdeclast %zmm15, %zmm2, %zmm2
     vaesdeclast %zmm15, %zmm6, %zmm6
-    vaesenc %zmm1, %zmm0, %zmm1
-    vaesenc %zmm5, %zmm4, %zmm5
     vaesenc %zmm3, %zmm2, %zmm3
     vaesenc %zmm7, %zmm6, %zmm7
     vmovdqa64 Lwide_rc10(%rip), %zmm14
-    vaesenclast %zmm15, %zmm1, %zmm1
-    vaesenclast %zmm15, %zmm5, %zmm5
-    vaesdec %zmm15, %zmm1, %zmm1
-    vaesdec %zmm15, %zmm5, %zmm5
-    vaesdeclast %zmm15, %zmm3, %zmm3
-    vaesdeclast %zmm15, %zmm7, %zmm7
     vaesdeclast %zmm14, %zmm1, %zmm1
     vaesdeclast %zmm14, %zmm5, %zmm5
+    vaesdec %zmm3, %zmm0, %zmm0
+    vaesdec %zmm7, %zmm4, %zmm4
     vaesdeclast %zmm15, %zmm1, %zmm1
     vaesdeclast %zmm15, %zmm5, %zmm5
-    vaesenc %zmm0, %zmm3, %zmm0
-    vaesenc %zmm4, %zmm7, %zmm4
     vaesenc %zmm2, %zmm1, %zmm2
     vaesenc %zmm6, %zmm5, %zmm6
     vmovdqa64 Lwide_rc9(%rip), %zmm14
-    vaesenclast %zmm15, %zmm0, %zmm0
-    vaesenclast %zmm15, %zmm4, %zmm4
-    vaesdec %zmm15, %zmm0, %zmm0
-    vaesdec %zmm15, %zmm4, %zmm4
-    vaesdeclast %zmm15, %zmm2, %zmm2
-    vaesdeclast %zmm15, %zmm6, %zmm6
     vaesdeclast %zmm14, %zmm0, %zmm0
     vaesdeclast %zmm14, %zmm4, %zmm4
+    vaesdec %zmm2, %zmm3, %zmm3
+    vaesdec %zmm6, %zmm7, %zmm7
     vaesdeclast %zmm15, %zmm0, %zmm0
     vaesdeclast %zmm15, %zmm4, %zmm4
-    vaesenc %zmm3, %zmm2, %zmm3
-    vaesenc %zmm7, %zmm6, %zmm7
     vaesenc %zmm1, %zmm0, %zmm1
     vaesenc %zmm5, %zmm4, %zmm5
     vmovdqa64 Lwide_rc8(%rip), %zmm14
-    vaesenclast %zmm15, %zmm3, %zmm3
-    vaesenclast %zmm15, %zmm7, %zmm7
-    vaesdec %zmm15, %zmm3, %zmm3
-    vaesdec %zmm15, %zmm7, %zmm7
-    vaesdeclast %zmm15, %zmm1, %zmm1
-    vaesdeclast %zmm15, %zmm5, %zmm5
     vaesdeclast %zmm14, %zmm3, %zmm3
     vaesdeclast %zmm14, %zmm7, %zmm7
+    vaesdec %zmm1, %zmm2, %zmm2
+    vaesdec %zmm5, %zmm6, %zmm6
     vaesdeclast %zmm15, %zmm3, %zmm3
     vaesdeclast %zmm15, %zmm7, %zmm7
-    vaesenc %zmm2, %zmm1, %zmm2
-    vaesenc %zmm6, %zmm5, %zmm6
     vaesenc %zmm0, %zmm3, %zmm0
     vaesenc %zmm4, %zmm7, %zmm4
     vmovdqa64 Lwide_rc7(%rip), %zmm14
-    vaesenclast %zmm15, %zmm2, %zmm2
-    vaesenclast %zmm15, %zmm6, %zmm6
-    vaesdec %zmm15, %zmm2, %zmm2
-    vaesdec %zmm15, %zmm6, %zmm6
-    vaesdeclast %zmm15, %zmm0, %zmm0
-    vaesdeclast %zmm15, %zmm4, %zmm4
     vaesdeclast %zmm14, %zmm2, %zmm2
     vaesdeclast %zmm14, %zmm6, %zmm6
+    vaesdec %zmm0, %zmm1, %zmm1
+    vaesdec %zmm4, %zmm5, %zmm5
     vaesdeclast %zmm15, %zmm2, %zmm2
     vaesdeclast %zmm15, %zmm6, %zmm6
-    vaesenc %zmm1, %zmm0, %zmm1
-    vaesenc %zmm5, %zmm4, %zmm5
     vaesenc %zmm3, %zmm2, %zmm3
     vaesenc %zmm7, %zmm6, %zmm7
     vmovdqa64 Lwide_rc6(%rip), %zmm14
-    vaesenclast %zmm15, %zmm1, %zmm1
-    vaesenclast %zmm15, %zmm5, %zmm5
-    vaesdec %zmm15, %zmm1, %zmm1
-    vaesdec %zmm15, %zmm5, %zmm5
-    vaesdeclast %zmm15, %zmm3, %zmm3
-    vaesdeclast %zmm15, %zmm7, %zmm7
     vaesdeclast %zmm14, %zmm1, %zmm1
     vaesdeclast %zmm14, %zmm5, %zmm5
+    vaesdec %zmm3, %zmm0, %zmm0
+    vaesdec %zmm7, %zmm4, %zmm4
     vaesdeclast %zmm15, %zmm1, %zmm1
     vaesdeclast %zmm15, %zmm5, %zmm5
-    vaesenc %zmm0, %zmm3, %zmm0
-    vaesenc %zmm4, %zmm7, %zmm4
     vaesenc %zmm2, %zmm1, %zmm2
     vaesenc %zmm6, %zmm5, %zmm6
     vmovdqa64 Lwide_rc5(%rip), %zmm14
-    vaesenclast %zmm15, %zmm0, %zmm0
-    vaesenclast %zmm15, %zmm4, %zmm4
-    vaesdec %zmm15, %zmm0, %zmm0
-    vaesdec %zmm15, %zmm4, %zmm4
-    vaesdeclast %zmm15, %zmm2, %zmm2
-    vaesdeclast %zmm15, %zmm6, %zmm6
     vaesdeclast %zmm14, %zmm0, %zmm0
     vaesdeclast %zmm14, %zmm4, %zmm4
+    vaesdec %zmm2, %zmm3, %zmm3
+    vaesdec %zmm6, %zmm7, %zmm7
     vaesdeclast %zmm15, %zmm0, %zmm0
     vaesdeclast %zmm15, %zmm4, %zmm4
-    vaesenc %zmm3, %zmm2, %zmm3
-    vaesenc %zmm7, %zmm6, %zmm7
     vaesenc %zmm1, %zmm0, %zmm1
     vaesenc %zmm5, %zmm4, %zmm5
     vmovdqa64 Lwide_rc4(%rip), %zmm14
-    vaesenclast %zmm15, %zmm3, %zmm3
-    vaesenclast %zmm15, %zmm7, %zmm7
-    vaesdec %zmm15, %zmm3, %zmm3
-    vaesdec %zmm15, %zmm7, %zmm7
-    vaesdeclast %zmm15, %zmm1, %zmm1
-    vaesdeclast %zmm15, %zmm5, %zmm5
     vaesdeclast %zmm14, %zmm3, %zmm3
     vaesdeclast %zmm14, %zmm7, %zmm7
+    vaesdec %zmm1, %zmm2, %zmm2
+    vaesdec %zmm5, %zmm6, %zmm6
     vaesdeclast %zmm15, %zmm3, %zmm3
     vaesdeclast %zmm15, %zmm7, %zmm7
-    vaesenc %zmm2, %zmm1, %zmm2
-    vaesenc %zmm6, %zmm5, %zmm6
     vaesenc %zmm0, %zmm3, %zmm0
     vaesenc %zmm4, %zmm7, %zmm4
     vmovdqa64 Lwide_rc3(%rip), %zmm14
-    vaesenclast %zmm15, %zmm2, %zmm2
-    vaesenclast %zmm15, %zmm6, %zmm6
-    vaesdec %zmm15, %zmm2, %zmm2
-    vaesdec %zmm15, %zmm6, %zmm6
-    vaesdeclast %zmm15, %zmm0, %zmm0
-    vaesdeclast %zmm15, %zmm4, %zmm4
     vaesdeclast %zmm14, %zmm2, %zmm2
     vaesdeclast %zmm14, %zmm6, %zmm6
+    vaesdec %zmm0, %zmm1, %zmm1
+    vaesdec %zmm4, %zmm5, %zmm5
     vaesdeclast %zmm15, %zmm2, %zmm2
     vaesdeclast %zmm15, %zmm6, %zmm6
-    vaesenc %zmm1, %zmm0, %zmm1
-    vaesenc %zmm5, %zmm4, %zmm5
     vaesenc %zmm3, %zmm2, %zmm3
     vaesenc %zmm7, %zmm6, %zmm7
     vmovdqa64 Lwide_rc2(%rip), %zmm14
-    vaesenclast %zmm15, %zmm1, %zmm1
-    vaesenclast %zmm15, %zmm5, %zmm5
-    vaesdec %zmm15, %zmm1, %zmm1
-    vaesdec %zmm15, %zmm5, %zmm5
-    vaesdeclast %zmm15, %zmm3, %zmm3
-    vaesdeclast %zmm15, %zmm7, %zmm7
     vaesdeclast %zmm14, %zmm1, %zmm1
     vaesdeclast %zmm14, %zmm5, %zmm5
+    vaesdec %zmm3, %zmm0, %zmm0
+    vaesdec %zmm7, %zmm4, %zmm4
     vaesdeclast %zmm15, %zmm1, %zmm1
     vaesdeclast %zmm15, %zmm5, %zmm5
-    vaesenc %zmm0, %zmm3, %zmm0
-    vaesenc %zmm4, %zmm7, %zmm4
     vaesenc %zmm2, %zmm1, %zmm2
     vaesenc %zmm6, %zmm5, %zmm6
     vmovdqa64 Lwide_rc1(%rip), %zmm14
-    vaesenclast %zmm15, %zmm0, %zmm0
-    vaesenclast %zmm15, %zmm4, %zmm4
-    vaesdec %zmm15, %zmm0, %zmm0
-    vaesdec %zmm15, %zmm4, %zmm4
-    vaesdeclast %zmm15, %zmm2, %zmm2
-    vaesdeclast %zmm15, %zmm6, %zmm6
     vaesdeclast %zmm14, %zmm0, %zmm0
     vaesdeclast %zmm14, %zmm4, %zmm4
+    vaesdec %zmm2, %zmm3, %zmm3
+    vaesdec %zmm6, %zmm7, %zmm7
     vaesdeclast %zmm15, %zmm0, %zmm0
     vaesdeclast %zmm15, %zmm4, %zmm4
-    vaesenc %zmm3, %zmm2, %zmm3
-    vaesenc %zmm7, %zmm6, %zmm7
     vaesenc %zmm1, %zmm0, %zmm1
     vaesenc %zmm5, %zmm4, %zmm5
     vmovdqa64 Lwide_rc0(%rip), %zmm14
-    vaesenclast %zmm15, %zmm3, %zmm3
-    vaesenclast %zmm15, %zmm7, %zmm7
-    vaesdec %zmm15, %zmm3, %zmm3
-    vaesdec %zmm15, %zmm7, %zmm7
-    vaesdeclast %zmm15, %zmm1, %zmm1
-    vaesdeclast %zmm15, %zmm5, %zmm5
     vaesdeclast %zmm14, %zmm3, %zmm3
     vaesdeclast %zmm14, %zmm7, %zmm7
-    vaesdeclast %zmm15, %zmm3, %zmm3
-    vaesdeclast %zmm15, %zmm7, %zmm7
+    vaesdeclast %zmm15, %zmm1, %zmm1
+    vaesdeclast %zmm15, %zmm5, %zmm5
+    vaesdeclast %zmm15, %zmm2, %zmm2
+    vaesdeclast %zmm15, %zmm6, %zmm6
     vaesenc %zmm2, %zmm1, %zmm2
     vaesenc %zmm6, %zmm5, %zmm6
+    vaesdeclast %zmm15, %zmm3, %zmm3
+    vaesdeclast %zmm15, %zmm7, %zmm7
     vaesenc %zmm0, %zmm3, %zmm0
     vaesenc %zmm4, %zmm7, %zmm4
     vshufi32x4 $68, %zmm2, %zmm1, %zmm20

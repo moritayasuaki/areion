@@ -25,6 +25,7 @@ inductive Op where
   | aese | aesd | mc | imc       -- Arm, also x86 AESIMC
   | encFrom (r : Reg)            -- independent first source, VEX.128
   | enc | last | dlast | dec     -- x86 and RISC-V
+  | decPost                      -- x86 AESDEC adds the key after InvMixColumns
   deriving Repr, DecidableEq
 
 structure Instr where
@@ -119,7 +120,7 @@ def postXor (rv : Bool) (w : Width) (dir : Direction) (p : Layout) : List Instr 
 
 -- Non-destructive VEX.128 instructions use the original lane twice
 -- without copying it into a temporary or moving a result back.
-def vex (w : Width) (dir : Direction) (p : Layout) : List Instr :=
+def vex (w : Width) (dir : Direction) (p : Layout) (primed more : Bool) : List Instr :=
   let ⟨a,b,c,d⟩ := p
   match w, dir with
   | .w256, .forward =>
@@ -129,8 +130,17 @@ def vex (w : Width) (dir : Direction) (p : Layout) : List Instr :=
   | .w512, .forward =>
     [⟨.encFrom a,b,b⟩, ⟨.encFrom c,d,d⟩, ⟨.last,a,.zero⟩, ⟨.last,c,.key⟩, ⟨.enc,c,.zero⟩]
   | .w512, .inverse =>
-    [⟨.imc,c,c⟩, ⟨.dlast,a,.zero⟩, ⟨.dlast,c,.key⟩, ⟨.dlast,c,.zero⟩,
-     ⟨.encFrom a,b,b⟩, ⟨.encFrom c,d,d⟩]
+    -- At internal boundaries store SS(first) and IMC(second). After the
+    -- inverse rotation b and c hold these values. AESDEC(b,a) then gives
+    -- IMC(old first) XOR a, the encoded second output. The first output
+    -- already has its encoded value in a. Only the endpoints need conversion.
+    (if primed then [] else [⟨.imc,c,c⟩]) ++
+    (if !primed && more then [⟨.last,b,.zero⟩] else []) ++
+    [⟨.dlast,c,.key⟩] ++
+    (if more then [⟨.decPost,b,a⟩] else
+      [⟨.dlast,a,.zero⟩] ++ (if primed then [⟨.dlast,b,.zero⟩] else []) ++
+      [⟨.encFrom a,b,b⟩]) ++
+    [⟨.dlast,c,.zero⟩, ⟨.encFrom c,d,d⟩]
 
 def body (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) (primed more : Bool) :=
   let q := if dir == .forward then p else rotate w dir p
@@ -138,7 +148,7 @@ def body (cpu : CPU) (w : Width) (dir : Direction) (p : Layout) (primed more : B
   | .arm64 => arm w dir q primed more
   | .arm64_base => arm w dir q false false
   | .x86_64 => postXor false w dir q
-  | .x86_vex => vex w dir q
+  | .x86_vex => vex w dir q primed more
   | .riscv64 => postXor true w dir q
 
 def lanes (w : Width) (p : Layout) : List Reg :=

@@ -173,10 +173,11 @@ define time_pairs
 	@awk -F, 'NR == 1 || $$2 == "median"' $(WIDE_DIR)/$(1).csv
 endef
 
+BATCH_PAIR := $(if $(filter x86_64,$(ARCH)),compare-x8-aesni,compare-x8)
 time-x8: test-x8
 	@echo "$(WIDE) vs $(ARCH) scalar assembly"
-	$(CC) -O3 $(WARN) -std=c11 -DWIDE bench/compare.c $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $(WIDE_DIR)/compare-x8
-	$(call time_pairs,compare-x8)
+	$(CC) -O3 $(WARN) -std=c11 -DWIDE bench/compare.c $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $(WIDE_DIR)/$(BATCH_PAIR)
+	$(call time_pairs,$(BATCH_PAIR))
 
 time-x8-gmo: test-x8 $(GMO_OBJS)
 	@echo "$(WIDE) vs GMO direct"
@@ -194,6 +195,7 @@ tune-wide: build/x86-profile
 
 compare-wide: tune-wide
 	@set -eu; for p in $$(./build/x86-profile --wide); do \
+	  $(MAKE) ARCH=x86_64 WIDE=$$p time-x8; \
 	  $(MAKE) ARCH=tuned WIDE=$$p time-x8-gmo; \
 	done
 
@@ -222,4 +224,4 @@ build/areion.wasm: wasm/areion.wat | build
 test-wasm: build/areion.wasm
 	node wasm/test.mjs $<
 
-verify: test test-tune check-asm test-risp test-gpu test-wasm
+verify: test test-tune test-wide check-asm test-risp test-gpu test-wasm
