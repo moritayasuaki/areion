@@ -40,6 +40,33 @@ separately with `-O3 -march=armv8-a+crypto` on Arm and `-O3 -march=native
 -mtune=native` on x86-64. Both implementations use the same caller, buffer
 alignment and monotonic clock. No core pinning or frequency locking was used.
 
+## Intel Xeon Platinum 8573C results
+
+On the [Ubuntu x86-64 runner](https://github.com/moritayasuaki/areion/actions/runs/49199810600/job/151354472862)
+the direct API took roughly 2–3% less time on forward calls. The paired
+inverse ratios were within 0.2% of 1, and the faster implementation varied
+between samples. The assembly won every pair against the byte wrapper.
+
+| Operation | Assembly ns | GMO direct ns | GMO / assembly | Assembly wins |
+| --- | ---: | ---: | ---: | ---: |
+| 256 forward | 19.43 | 18.89 | 0.972× | 0/10 |
+| 512 forward | 20.12 | 19.73 | 0.982× | 1/10 |
+| 256 inverse | 27.19 | 27.19 | 0.999× | 5/10 |
+| 512 inverse | 46.13 | 46.17 | 0.998× | 4/10 |
+
+| Operation | Assembly ns | GMO byte API ns | GMO / assembly | Assembly wins |
+| --- | ---: | ---: | ---: | ---: |
+| 256 forward | 19.45 | 22.30 | 1.145× | 10/10 |
+| 512 forward | 20.05 | 23.61 | 1.178× | 10/10 |
+| 256 inverse | 27.21 | 30.57 | 1.124× | 10/10 |
+| 512 inverse | 46.10 | 49.49 | 1.073× | 10/10 |
+
+[Direct samples](results/xeon-8573c-words.csv) and
+[byte API samples](results/xeon-8573c-bytes.csv) from the first successful
+comparison job, 2026-12-14. The runner used Ubuntu 24.04 and GCC 13.3.0.
+Its CPU model and load can change between runs. Compare the two
+implementations within each pair, keeping the host and entry point fixed.
+
 ## How the comparison works
 
 1. The [native probe](compare.c) compares each operation against GMO on
