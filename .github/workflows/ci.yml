@@ -34,8 +34,10 @@ jobs:
         run: |
           mkdir -p build/riscv64
           clang-18 --target=riscv64-linux-gnu -march=rv64gcv_zvkned -c asm/riscv64.S -o build/riscv64/areion.o
-          riscv64-linux-gnu-gcc -static -O2 -Iinclude tests/test.c build/riscv64/areion.o -o build/riscv64/test
-          qemu-riscv64 -cpu rv64,v=true,vlen=128,zvkned=true build/riscv64/test
+          for test in test guards; do
+            riscv64-linux-gnu-gcc -static -O2 -Iinclude "tests/$test.c" build/riscv64/areion.o -o "build/riscv64/$test"
+            qemu-riscv64 -cpu rv64,v=true,vlen=128,zvkned=true "build/riscv64/$test"
+          done
 
   risp:
     runs-on: ubuntu-24.04

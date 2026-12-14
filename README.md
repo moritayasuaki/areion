@@ -65,7 +65,7 @@ for kernel generation, launch constraints and device tests.
 
 | Command | Additional tools | What it checks |
 | --- | --- | --- |
-| `make test` | None | Published vectors, all byte overlaps, canary bytes and deterministic round trips |
+| `make test` | None | Published vectors, overlaps, canaries, guard pages, read-only input and round trips |
 | `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
 | `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
 | `make test-gpu` | Python 3.9+ | Generate both GPU assembly files and simulate their round loops |
@@ -95,6 +95,17 @@ Independent development checks used the
 * [EndToEnd](Areion/EndToEnd.lean) combines the CPU register and memory
   models. Every byte written equals the corresponding specification byte
   computed from the original little-endian input.
+* [NoWrap](Areion/NoWrap.lean) checks the same transfers using modular
+  64-bit addresses. A buffer may end at the last addressable byte. The
+  theorem requires the complete state to fit, with permission for every byte.
+* [Trace](Areion/Trace.lean) checks that every operand is initialized and
+  each constant lookup succeeds. Changing input bytes or scratch values
+  preserves the ordered CPU operations, register choices, data addresses
+  and return event for a fixed routine and public addresses.
+* [Contract](Areion/Contract.lean) proves a single permitted trace works for
+  all inputs and the result agrees with modular execution at every address.
+  This includes all 16 bytes of each constant load. The table is a separate
+  immutable area. CPU buffers may overlap each other.
 * [Portable](Areion/Portable.lean) proves that the modeled WebAssembly
   rounds and GPU forward arithmetic agree with the specification. The GPU
   proof starts from the AES model's substituted and shifted bytes.
@@ -102,8 +113,10 @@ Independent development checks used the
   index, wide offsets, table bounds and separation between output states.
   It assumes the launch contract and the active-thread guard.
 
-The model assumes valid, non-wrapping buffers, the stated calling convention,
-and the specified AES instruction semantics. It trusts the text emitter,
+The CPU trace observes the modeled operations and addresses, excluding
+data values. It assumes valid buffers, the stated calling convention and
+atomic AES instructions with data-independent observations. This property
+does not apply to GPU table accesses. The model trusts the text emitter,
 assembler, linker and execution environment. The proofs do not cover object
 code, the full WebAssembly or GPU programs, timing leakage or cryptographic
 security. [Audit.lean](Audit.lean) rejects unexpected axioms in the main results.

@@ -15,7 +15,13 @@ run_cmd do
       ``Areion.bytes_correct, ``Areion.bytes_unchanged_outside,
       ``Areion.Batch.index_fits, ``Areion.Batch.coverage,
       ``Areion.Batch.state_bounds, ``Areion.Batch.disjoint,
-      ``Areion.Batch.constant_bounds] do
+      ``Areion.Batch.constant_bounds,
+      ``Areion.NoWrap.last_byte_iff, ``Areion.NoWrap.exact_footprint,
+      ``Areion.NoWrap.transfer_safe, ``Areion.NoWrap.io_permissions,
+      ``Areion.NoWrap.execute_agrees, ``Areion.NoWrap.bytes_correct, ``Areion.NoWrap.frame,
+      ``Areion.Trace.reads_suffice, ``Areion.Trace.initialized,
+      ``Areion.Trace.run_correct, ``Areion.Trace.noninterference,
+      ``Areion.Contract.all_permitted, ``Areion.Contract.safe_execution] do
     let axioms ← collectAxioms decl
     unless axioms.all allowed.contains do
       throwError m!"{decl} uses unexpected axioms: {axioms}"

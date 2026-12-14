@@ -26,8 +26,12 @@ $(LIB): $(OBJ)
 build/$(ARCH)/test: tests/test.c include/areion.h $(LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude $< $(LIB) $(LDFLAGS) -o $@
 
-test: build/$(ARCH)/test
-	$(RUNNER) ./$<
+build/$(ARCH)/guards: tests/guards.c include/areion.h $(LIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude $< $(LIB) $(LDFLAGS) -o $@
+
+test: build/$(ARCH)/test build/$(ARCH)/guards
+	$(RUNNER) ./build/$(ARCH)/test
+	$(RUNNER) ./build/$(ARCH)/guards
 
 build/$(ARCH)/probe: bench/probe.c include/areion.h $(LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude $< $(LIB) $(LDFLAGS) -o $@
