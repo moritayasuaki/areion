@@ -1,7 +1,9 @@
-ARCH ?= $(shell uname -m | sed 's/^aarch64$$/arm64/')
+HOST_ARCH := $(shell uname -m | sed 's/^aarch64$$/arm64/')
+ARCH ?= $(HOST_ARCH)
+ISA := $(if $(filter tuned,$(ARCH)),$(HOST_ARCH),$(ARCH))
 CFLAGS ?= -O3
 ASFLAGS ?=
-ifeq ($(ARCH),riscv64)
+ifeq ($(ISA),riscv64)
 ASFLAGS += -march=rv64gcv_zvkned
 endif
 WARN := -Wall -Wextra -Werror -pedantic
@@ -81,8 +83,8 @@ test-tune: build/x86-profile
 # Native only. No probe, dispatch or timing code enters the archive.
 tune: test-tune
 	@set -eu; \
-	case "$$(uname -m)" in \
-	  arm64|aarch64) profile=arm64; base=arm64_base ;; \
+	case "$(HOST_ARCH)" in \
+	  arm64) profile=arm64; base=arm64_base ;; \
 	  x86_64) profile=$$(./build/x86-profile) || { echo 'AES-NI required' >&2; exit 1; }; base=x86_64 ;; \
 	  riscv64) profile=riscv64; base=riscv64 ;; \
 	  *) echo 'Unsupported native CPU' >&2; exit 1 ;; \
@@ -96,16 +98,16 @@ tune: test-tune
 	  python3 bench/tune.py asm/$$base.S asm/$$profile.S \
 	    build/$$profile/compare-profiles.csv build/tuned/areion.S; \
 	fi
-	$(MAKE) ARCH=tuned ASFLAGS="$(ASFLAGS)" test
+	$(MAKE) ARCH=tuned test
 
 # Only the optional comparison downloads an external implementation.
 GMO_REV := acb39e182c1af215f2421ca2f88f5e8cf9ddcf13
 GMO_DIR := build/gmo
 GMO_FILES := areion impl-ref dm md opp-256 opp-512
 GMO_OBJS := $(addprefix build/$(ARCH)/gmo-,$(addsuffix .o,$(GMO_FILES)))
-ifneq ($(filter arm64 arm64_base,$(ARCH)),)
+ifneq ($(filter arm64 arm64_base,$(ISA)),)
 GMO_ISA := -march=armv8-a+crypto
-else ifneq ($(filter x86_64 x86_vex,$(ARCH)),)
+else ifneq ($(filter x86_64 x86_vex,$(ISA)),)
 GMO_ISA := -march=native -mtune=native
 endif
 

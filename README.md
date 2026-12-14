@@ -65,7 +65,9 @@ for kernel generation, launch constraints and device tests.
 
 On the target machine, install [Risp](#measure-performance) and Python 3.9+
 and run `make tune`. Link **`build/tuned/libareion.a`**. The command builds
-and tests a static library for this host. Rerun it when moving to another
+and tests a static library for this host. Run `make ARCH=tuned bench`
+to time the selected forward routines or `make ARCH=tuned compare` on Arm
+or x86 to compare all four with GMO. Rerun `make tune` when moving to another
 processor or changing the assembly. No timing loop or CPU probe runs in the
 permutation itself.
 

@@ -73,6 +73,22 @@ spills. To build just one target, use the corresponding
 ptxas -arch=sm_80 build/areion.ptx -o build/areion.cubin
 ```
 
+### Assembler resource checks
+
+In the [CUDA 12.8 build](https://github.com/moritayasuaki/areion/actions/runs/49208361452/job/151381980812)
+both kernels used zero bytes of stack and zero spill loads or stores on
+all seven targets. The register counts below are per thread. Compiler
+versions can change them. Device measurements are needed to evaluate
+occupancy and throughput.
+
+| Target | 256 registers | 512 registers |
+| --- | ---: | ---: |
+| `sm_80` | 32 | 48 |
+| `sm_86`, `sm_87` | 50 | 63 |
+| `sm_89` | 40 | 47 |
+| `sm_90`, `sm_100` | 32 | 47 |
+| `sm_120` | 37 | 47 |
+
 ## Launch contract
 
 Load the corresponding module using a compatible HIP or CUDA runtime.

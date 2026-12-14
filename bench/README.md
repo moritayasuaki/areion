@@ -60,6 +60,27 @@ about 1.9% faster on 512 forward. The other direct results were within
 in every pair, with median ratios from 1.07× to 1.19×. Both GMO comparisons
 timed the full VEX profile.
 
+## VEX.128 on AMD EPYC 7763
+
+The [AMD comparison job](https://github.com/moritayasuaki/areion/actions/runs/49208171798/job/151381375620)
+ran on 2026-12-14 using the same CPU assembly as the Xeon test. All four
+paired medians were within 0.2% of parity. The tuner kept the original
+AES-NI schedule for all four routines on this shared Ubuntu 24.04 runner
+with GCC 13.3.0.
+
+| Operation | VEX.128 ns | AES-NI ns | AES-NI / VEX.128 | VEX.128 wins |
+| --- | ---: | ---: | ---: | ---: |
+| 256 forward | 27.70 | 27.70 | 0.999× | 4/10 |
+| 512 forward | 26.23 | 26.17 | 0.998× | 3/10 |
+| 256 inverse | 40.15 | 40.21 | 1.001× | 7/10 |
+| 512 inverse | 58.84 | 58.86 | 1.000× | 5/10 |
+
+[Profile pairs](results/epyc-7763-vex-profiles.csv). The full VEX profile
+also ran within 0.3% of [GMO's direct API](results/epyc-7763-vex-words.csv)
+and won every pair against the [byte API](results/epyc-7763-vex-bytes.csv).
+The two x86 hosts illustrate why the tuner measures the local machine.
+Neither result is a general recommendation for a vendor or processor family.
+
 ## CPU generation checks
 
 Use `make tune` for host selection or `make ARCH=x86_vex compare-profiles`
@@ -73,7 +94,9 @@ QEMU functional checks exercised VEX.128 on Sandy Bridge with AES enabled
 and AVX2 and VAES disabled, Ivy Bridge, Haswell, Broadwell, Skylake Client,
 Ice Lake Server, Sapphire Rapids, EPYC, Rome and Milan models. The legacy
 schedule ran on Westmere. RISC-V was tested at VLEN 128, 256 and 512.
-These are emulator checks, with no physical timing data from those models.
+CI repeats a subset of the x86 checks, runs both Arm schedules on Cortex-A53,
+Cortex-A72 and Neoverse N1 models, and tests all three RISC-V lengths.
+Emulation supplies functional checks only.
 
 | Linked instructions through return | 256 | 256 inverse | 512 | 512 inverse |
 | --- | ---: | ---: | ---: | ---: |
