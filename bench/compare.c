@@ -1,8 +1,16 @@
-/* Measure two implementations in one process. The baseline is either a renamed
- * assembly build or GMO's byte wrapper or aligned vector entry point. */
+/* Measure two implementations in one process. WIDE compares a batch of eight
+ * states with independent scalar calls on the same eight states. */
 #define _POSIX_C_SOURCE 200809L
 #include "../include/areion.h"
-#ifndef PROFILE_BASELINE
+#ifdef WIDE
+#include "../include/areion_x8.h"
+#define CANDIDATE(fn) fn##_x8
+enum { LANES = 8 };
+#else
+#define CANDIDATE(fn) fn
+enum { LANES = 1 };
+#endif
+#if defined(GMO_WORDS) || (!defined(PROFILE_BASELINE) && !defined(WIDE))
 #include <impl-ref.h>
 #endif
 #include <inttypes.h>
@@ -12,27 +20,31 @@
 #include <time.h>
 
 typedef void (*bytes_fn)(uint8_t *, const uint8_t *);
-#if defined(PROFILE_BASELINE) && defined(GMO_WORDS)
+#if defined(PROFILE_BASELINE) && (defined(GMO_WORDS) || defined(WIDE))
 #error "Select one comparison mode"
 #endif
 
 #ifdef GMO_WORDS
-typedef void (*reference_fn)(areion_word_t *, const areion_word_t *);
-typedef areion_word_t state_buffer[4];
-#define VARIANT(name, size, fn, gmo) {name, size, fn, gmo##_ref}
+typedef areion_word_t element;
+#define BASELINE(fn, gmo) gmo##_ref
 #else
-typedef bytes_fn reference_fn;
-typedef uint8_t state_buffer[64];
+typedef uint8_t element;
 #ifdef PROFILE_BASELINE
 void baseline_areion256(uint8_t *, const uint8_t *);
 void baseline_areion512(uint8_t *, const uint8_t *);
 void baseline_areion256_inverse(uint8_t *, const uint8_t *);
 void baseline_areion512_inverse(uint8_t *, const uint8_t *);
-#define VARIANT(name, size, fn, gmo) {name, size, fn, baseline_##fn}
+#define BASELINE(fn, gmo) baseline_##fn
+#elif defined(WIDE)
+#define BASELINE(fn, gmo) fn
 #else
-#define VARIANT(name, size, fn, gmo) {name, size, fn, gmo##u8_ref}
+#define BASELINE(fn, gmo) gmo##u8_ref
 #endif
 #endif
+
+typedef void (*reference_fn)(element *, const element *);
+typedef element state_buffer[64 * LANES / sizeof(element)];
+#define VARIANT(name, size, fn, gmo) {name, LANES * size, CANDIDATE(fn), BASELINE(fn, gmo)}
 
 struct variant {
     const char *name;
@@ -57,11 +69,19 @@ static int64_t now_ns(void) {
     return (int64_t)t.tv_sec * 1000000000 + t.tv_nsec;
 }
 
+/* Scalar inputs are contiguous, including the aligned GMO vector version.
+ * In-place calls create LANES independent dependency chains on both sides. */
+static inline void baseline(reference_fn fn, size_t stride, element *out, const element *in) {
+    for (size_t lane = 0; lane < LANES; ++lane)
+        fn(out + lane * stride, in + lane * stride);
+}
+
 /* Check disjoint and in-place calls on independent inputs before timing.
  * The timed chains are checked separately. */
 static int matches(const struct variant *v) {
     _Alignas(64) state_buffer ref_input, reference;
-    uint8_t input[64], output[64];
+    uint8_t input[64 * LANES], output[64 * LANES];
+    const size_t stride = v->size / (LANES * sizeof(element));
     uint32_t rng = 0x31415926;
     for (int t = 0; t < 1024; t++) {
         for (size_t j = 0; j < v->size; j++) {
@@ -72,28 +92,31 @@ static int matches(const struct variant *v) {
         }
         memcpy(ref_input, input, v->size);
         v->assembly(output, input);
-        v->reference(reference, ref_input);
+        baseline(v->reference, stride, reference, ref_input);
         if (memcmp(output, reference, v->size) || memcmp(input, ref_input, v->size))
             return 0;
         v->assembly(input, input);
-        v->reference(ref_input, ref_input);
+        baseline(v->reference, stride, ref_input, ref_input);
         if (memcmp(input, output, v->size) || memcmp(ref_input, reference, v->size))
             return 0;
     }
     return 1;
 }
 
-enum { WARMUP = 4096, CALLS = 1000000 };
+/* The Risp counter is in states, so timings always report ns/state. */
+enum { WARMUP = 4096 / LANES, STATES = 1000000, CALLS = STATES / LANES };
 
 static int64_t measure(const struct variant *v, int use_ref, uint8_t *result) {
     _Alignas(64) state_buffer x;
-    memset(x, 0, sizeof x);
+    const size_t stride = v->size / (LANES * sizeof(element));
+    for (size_t lane = 0; lane < LANES; ++lane)
+        memset(x + lane * stride, (int)lane, v->size / LANES);
     int64_t start;
     if (use_ref) {
         reference_fn fn = v->reference;
-        for (int i = 0; i < WARMUP; i++) fn(x, x);
+        for (int i = 0; i < WARMUP; i++) baseline(fn, stride, x, x);
         start = now_ns();
-        for (int i = 0; i < CALLS; i++) fn(x, x);
+        for (int i = 0; i < CALLS; i++) baseline(fn, stride, x, x);
     } else {
         bytes_fn fn = v->assembly;
         uint8_t *p = (uint8_t *)x;
@@ -121,7 +144,7 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
     const int first = argv[2][0] == 'b';
-    uint8_t final[2][64];
+    uint8_t final[2][64 * LANES];
     int64_t ns[2];
     ns[first] = measure(v, first, final[first]);
     ns[1 - first] = measure(v, 1 - first, final[1 - first]);
@@ -129,6 +152,6 @@ int main(int argc, char **argv) {
         fprintf(stderr, "%s invalid timing or mismatched output chain\n", v->name);
         return EXIT_FAILURE;
     }
-    printf("%d %" PRId64 " %" PRId64 "\n", CALLS, ns[0], ns[1]);
+    printf("%d %" PRId64 " %" PRId64 "\n", STATES, ns[0], ns[1]);
     return 0;
 }

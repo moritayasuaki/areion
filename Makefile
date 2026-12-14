@@ -12,6 +12,7 @@ LIB := build/$(ARCH)/libareion.a
 WAT2WASM ?= wat2wasm
 RISP ?= risp
 CPUS := arm64 arm64_base x86_64 x86_vex riscv64
+WIDE_CPUS := x86_avx2 x86_vaes256 x86_vaes512
 
 .PHONY: all test bench bench-wasm test-risp proofs regen check-asm gpu test-gpu test-wasm verify
 all: $(LIB)
@@ -138,14 +139,73 @@ compare: test test-risp build/$(ARCH)/compare-words build/$(ARCH)/compare-bytes
 	  awk -F, 'NR == 1 || $$2 == "median"' "$$file"; \
 	done
 
+# The batch ABI is separate. Never execute a profile before checking OS/CPU
+# support. A static cross build of a specified profile only needs "make wide".
+WIDE ?= x86_avx2
+WIDE_DIR := build/$(WIDE)
+WIDE_LIB := $(WIDE_DIR)/libareion_x8.a
+WIDE_SRC := $(if $(filter tuned,$(WIDE)),build/tuned/areion_x8.S,asm/$(WIDE).S)
+
+.PHONY: wide test-wide test-x8 tune-wide compare-wide time-x8 time-x8-gmo
+wide: $(WIDE_LIB)
+
+$(WIDE_LIB): $(WIDE_SRC)
+	mkdir -p $(WIDE_DIR)
+	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $(WIDE_DIR)/x8.o
+	$(AR) rcs $@ $(WIDE_DIR)/x8.o
+
+test-x8: wide $(LIB) build/x86-profile
+	@if [ "$(WIDE)" != tuned ]; then \
+	  $(RUNNER) ./build/x86-profile --wide | grep -Fx "$(WIDE)" || \
+	    { echo 'Unsupported x8 instructions on this CPU/OS' >&2; exit 1; }; \
+	fi
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude tests/wide.c $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $(WIDE_DIR)/test-x8
+	$(RUNNER) ./$(WIDE_DIR)/test-x8
+
+test-wide: build/x86-profile
+	@set -eu; profiles=$$($(RUNNER) ./build/x86-profile --wide); \
+	if [ -z "$$profiles" ]; then echo "No compatible x8 profiles"; fi; \
+	for p in $$profiles; do $(MAKE) WIDE=$$p test-x8; done
+
+define time_pairs
+	$(RISP) bench/compare.risp ./$(WIDE_DIR)/$(1) > $(WIDE_DIR)/$(1).csv.tmp
+	mv $(WIDE_DIR)/$(1).csv.tmp $(WIDE_DIR)/$(1).csv
+	@awk -F, 'NR == 1 || $$2 == "median"' $(WIDE_DIR)/$(1).csv
+endef
+
+time-x8: test-x8
+	@echo "$(WIDE) vs $(ARCH) scalar assembly"
+	$(CC) -O3 $(WARN) -std=c11 -DWIDE bench/compare.c $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $(WIDE_DIR)/compare-x8
+	$(call time_pairs,compare-x8)
+
+time-x8-gmo: test-x8 $(GMO_OBJS)
+	@echo "$(WIDE) vs GMO direct"
+	$(CC) -O3 $(GMO_ISA) $(WARN) -std=c11 -isystem $(GMO_DIR)/ref -isystem $(GMO_DIR)/include \
+	  -DWIDE -DGMO_WORDS bench/compare.c $(WIDE_LIB) $(GMO_OBJS) $(LDFLAGS) -o $(WIDE_DIR)/compare-x8-gmo
+	$(call time_pairs,compare-x8-gmo)
+
+tune-wide: build/x86-profile
+	@set -eu; profiles=$$(./build/x86-profile --wide); \
+	test -n "$$profiles" || { echo 'x8 requires AES and AVX2 on x86-64' >&2; exit 1; }; \
+	$(MAKE) tune; \
+	for p in $$profiles; do $(MAKE) ARCH=tuned WIDE=$$p time-x8; done; \
+	python3 bench/tune_wide.py $$profiles
+	$(MAKE) ARCH=tuned WIDE=tuned test-x8
+
+compare-wide: tune-wide
+	@set -eu; for p in $$(./build/x86-profile --wide); do \
+	  $(MAKE) ARCH=tuned WIDE=$$p time-x8-gmo; \
+	done
+
 proofs:
 	lake build
 	lake env lean Audit.lean
 
 # Regenerate away from tracked files. Only replace them on explicit request.
 regen check-asm: proofs | build
-	@set -eu; for cpu in $(CPUS); do \
-	  lake env lean --run Emit.lean "$$cpu" > "build/$$cpu.S"; \
+	@set -eu; for cpu in $(CPUS) $(WIDE_CPUS); do \
+	  case "$$cpu" in x86_avx2|x86_vaes*) emitter=EmitWide.lean ;; *) emitter=Emit.lean ;; esac; \
+	  lake env lean --run "$$emitter" "$$cpu" > "build/$$cpu.S"; \
 	  if [ "$@" = regen ]; then cp "build/$$cpu.S" "asm/$$cpu.S"; \
 	  else diff -u "asm/$$cpu.S" "build/$$cpu.S"; fi; \
 	done

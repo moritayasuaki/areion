@@ -14,7 +14,7 @@ NAMES = {
 SEPARATOR = "\n.p2align 4\n"
 
 
-def winners(rows):
+def paired_ratios(rows):
     # Trust only complete, alternating pairs. Recompute from raw nanoseconds,
     # independently of the text formatting of Risp's floating-point output.
     samples = {name: [] for name in NAMES}
@@ -33,25 +33,30 @@ def winners(rows):
         pairs.append(base / fast)
     if any(len(pairs) != 10 for pairs in samples.values()):
         raise ValueError("expected ten paired measurements per operation")
-    return {name for name, pairs in samples.items()
+    return samples
+
+
+def winners(rows):
+    return {name for name, pairs in paired_ratios(rows).items()
             if median(pairs) >= 1.02 and sum(ratio > 1 for ratio in pairs) >= 8}
 
 
-def select(baseline, candidate, chosen):
+def select(baseline, candidate, chosen, *, separator=SEPARATOR, suffix=""):
     # The emitter delimits each full ABI routine and the shared constant pool.
     # Never splice instructions inside a routine or change a relative label.
-    old, new = (source.split(SEPARATOR) for source in (baseline, candidate))
+    old, new = (source.split(separator) for source in (baseline, candidate))
     if (len(old) != len(NAMES) + 2 or len(new) != len(old) or
             old[0] != new[0] or old[-1] != new[-1]):
         raise ValueError("incompatible assembly layouts or constant pools")
     for i, (key, symbol) in enumerate(NAMES.items(), 1):
+        symbol += suffix
         header = f".globl SYM({symbol})\nSYM({symbol}):\n"
         if not all(parts[i].startswith(header) and parts[i].endswith("    ret\n")
                    for parts in (old, new)):
             raise ValueError(f"unexpected routine layout for {symbol}")
         if key in chosen:
             old[i] = new[i]
-    return SEPARATOR.join(old)
+    return separator.join(old)
 
 
 def main(base, candidate, timings, out):

@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from tune_wide import PROFILES, assemble, choices
 from tune import NAMES, select, winners, SEPARATOR
 
 
@@ -14,6 +15,24 @@ class TestTune(unittest.TestCase):
         self.assertFalse(winners(measurements([101] * 10)))
         self.assertFalse(winners(measurements([110] * 7 + [95] * 3)))
         self.assertEqual(winners(measurements([102] * 8 + [95] * 2)), set(NAMES))
+
+    def test_wide(self):
+        for profile in PROFILES:
+            pick = choices({profile: {k: [1.2] * 10 for k in NAMES}})
+            self.assertEqual(assemble(pick), Path(f"asm/{profile}.S").read_text())
+        a, b, c = PROFILES
+        scores = {p: {k: [1.] * 10 for k in NAMES} for p in PROFILES}
+        scores[b]["256"] = [1.4] * 10
+        scores[c]["256"] = [1.41] * 10
+        scores[c]["512"] = [1.5] * 10
+        pick = choices(scores)
+        self.assertEqual(pick, {"256": b, "512": c, "256-inverse": a, "512-inverse": a})
+        sep = "\n.p2align 6\n"
+        parts = assemble(pick).split(sep)
+        for i, k in enumerate(NAMES, 1):
+            self.assertEqual(parts[i], Path(f"asm/{pick[k]}.S").read_text().split(sep)[i])
+        with self.assertRaises(ValueError):
+            choices({})
 
     def test_bad_pair(self):
         for field, value in (("order", "ba"), ("sample", 2), ("asm_ns", 0)):
