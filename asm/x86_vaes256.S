@@ -9,22 +9,23 @@
 .p2align 6
 .globl SYM(areion256_x8)
 SYM(areion256_x8):
-    vmovdqu 0(%rsi), %xmm0
-    vinserti128 $1, 32(%rsi), %ymm0, %ymm0
     vmovdqu 16(%rsi), %xmm1
     vinserti128 $1, 48(%rsi), %ymm1, %ymm1
-    vmovdqu 64(%rsi), %xmm3
-    vinserti128 $1, 96(%rsi), %ymm3, %ymm3
+    vmovdqu 0(%rsi), %xmm0
+    vinserti128 $1, 32(%rsi), %ymm0, %ymm0
     vmovdqu 80(%rsi), %xmm4
     vinserti128 $1, 112(%rsi), %ymm4, %ymm4
-    vmovdqu 128(%rsi), %xmm6
-    vinserti128 $1, 160(%rsi), %ymm6, %ymm6
+    vmovdqu 64(%rsi), %xmm3
+    vinserti128 $1, 96(%rsi), %ymm3, %ymm3
     vmovdqu 144(%rsi), %xmm7
     vinserti128 $1, 176(%rsi), %ymm7, %ymm7
+    vmovdqu 128(%rsi), %xmm6
+    vinserti128 $1, 160(%rsi), %ymm6, %ymm6
+    vmovdqu 208(%rsi), %xmm10
+    vmovdqu 240(%rsi), %xmm9
+    vinserti128 $1, %xmm9, %ymm10, %ymm10
     vmovdqu 192(%rsi), %xmm9
     vinserti128 $1, 224(%rsi), %ymm9, %ymm9
-    vmovdqu 208(%rsi), %xmm10
-    vinserti128 $1, 240(%rsi), %ymm10, %ymm10
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa Lwide_rc0(%rip), %ymm14
     vaesenc %ymm14, %ymm0, %ymm2
@@ -178,22 +179,23 @@ SYM(areion256_x8):
 .p2align 6
 .globl SYM(areion256_inverse_x8)
 SYM(areion256_inverse_x8):
-    vmovdqu 0(%rsi), %xmm0
-    vinserti128 $1, 32(%rsi), %ymm0, %ymm0
     vmovdqu 16(%rsi), %xmm1
     vinserti128 $1, 48(%rsi), %ymm1, %ymm1
-    vmovdqu 64(%rsi), %xmm3
-    vinserti128 $1, 96(%rsi), %ymm3, %ymm3
+    vmovdqu 0(%rsi), %xmm0
+    vinserti128 $1, 32(%rsi), %ymm0, %ymm0
     vmovdqu 80(%rsi), %xmm4
     vinserti128 $1, 112(%rsi), %ymm4, %ymm4
-    vmovdqu 128(%rsi), %xmm6
-    vinserti128 $1, 160(%rsi), %ymm6, %ymm6
+    vmovdqu 64(%rsi), %xmm3
+    vinserti128 $1, 96(%rsi), %ymm3, %ymm3
     vmovdqu 144(%rsi), %xmm7
     vinserti128 $1, 176(%rsi), %ymm7, %ymm7
+    vmovdqu 128(%rsi), %xmm6
+    vinserti128 $1, 160(%rsi), %ymm6, %ymm6
+    vmovdqu 208(%rsi), %xmm10
+    vmovdqu 240(%rsi), %xmm9
+    vinserti128 $1, %xmm9, %ymm10, %ymm10
     vmovdqu 192(%rsi), %xmm9
     vinserti128 $1, 224(%rsi), %ymm9, %ymm9
-    vmovdqu 208(%rsi), %xmm10
-    vinserti128 $1, 240(%rsi), %ymm10, %ymm10
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa Lwide_rc9(%rip), %ymm14
     vaesdeclast %ymm15, %ymm1, %ymm1
@@ -347,38 +349,39 @@ SYM(areion256_inverse_x8):
 .p2align 6
 .globl SYM(areion512_x8)
 SYM(areion512_x8):
-    vmovdqu 0(%rsi), %xmm0
-    vinserti128 $1, 64(%rsi), %ymm0, %ymm0
-    vmovdqu 16(%rsi), %xmm1
-    vinserti128 $1, 80(%rsi), %ymm1, %ymm1
-    vmovdqu 32(%rsi), %xmm2
-    vinserti128 $1, 96(%rsi), %ymm2, %ymm2
     vmovdqu 48(%rsi), %xmm3
     vinserti128 $1, 112(%rsi), %ymm3, %ymm3
-    vmovdqu 128(%rsi), %xmm4
-    vinserti128 $1, 192(%rsi), %ymm4, %ymm4
-    vmovdqu 144(%rsi), %xmm5
-    vinserti128 $1, 208(%rsi), %ymm5, %ymm5
-    vmovdqu 160(%rsi), %xmm6
-    vinserti128 $1, 224(%rsi), %ymm6, %ymm6
+    vmovdqu 32(%rsi), %xmm2
+    vinserti128 $1, 96(%rsi), %ymm2, %ymm2
+    vmovdqu 16(%rsi), %xmm1
+    vinserti128 $1, 80(%rsi), %ymm1, %ymm1
+    vmovdqu 0(%rsi), %xmm0
+    vinserti128 $1, 64(%rsi), %ymm0, %ymm0
     vmovdqu 176(%rsi), %xmm7
     vinserti128 $1, 240(%rsi), %ymm7, %ymm7
-    vmovdqu 256(%rsi), %xmm8
-    vinserti128 $1, 320(%rsi), %ymm8, %ymm8
-    vmovdqu 272(%rsi), %xmm9
-    vinserti128 $1, 336(%rsi), %ymm9, %ymm9
-    vmovdqu 288(%rsi), %xmm10
-    vinserti128 $1, 352(%rsi), %ymm10, %ymm10
+    vmovdqu 160(%rsi), %xmm6
+    vinserti128 $1, 224(%rsi), %ymm6, %ymm6
+    vmovdqu 144(%rsi), %xmm5
+    vinserti128 $1, 208(%rsi), %ymm5, %ymm5
+    vmovdqu 128(%rsi), %xmm4
+    vinserti128 $1, 192(%rsi), %ymm4, %ymm4
     vmovdqu 304(%rsi), %xmm11
     vinserti128 $1, 368(%rsi), %ymm11, %ymm11
-    vmovdqu 384(%rsi), %xmm12
-    vinserti128 $1, 448(%rsi), %ymm12, %ymm12
-    vmovdqu 400(%rsi), %xmm13
-    vinserti128 $1, 464(%rsi), %ymm13, %ymm13
+    vmovdqu 288(%rsi), %xmm10
+    vinserti128 $1, 352(%rsi), %ymm10, %ymm10
+    vmovdqu 272(%rsi), %xmm9
+    vinserti128 $1, 336(%rsi), %ymm9, %ymm9
+    vmovdqu 256(%rsi), %xmm8
+    vinserti128 $1, 320(%rsi), %ymm8, %ymm8
+    vmovdqu 432(%rsi), %xmm15
+    vmovdqu 496(%rsi), %xmm12
+    vinserti128 $1, %xmm12, %ymm15, %ymm15
     vmovdqu 416(%rsi), %xmm14
     vinserti128 $1, 480(%rsi), %ymm14, %ymm14
-    vmovdqu 432(%rsi), %xmm15
-    vinserti128 $1, 496(%rsi), %ymm15, %ymm15
+    vmovdqu 400(%rsi), %xmm13
+    vinserti128 $1, 464(%rsi), %ymm13, %ymm13
+    vmovdqu 384(%rsi), %xmm12
+    vinserti128 $1, 448(%rsi), %ymm12, %ymm12
     vaesenc %ymm1, %ymm0, %ymm1
     vaesenc %ymm5, %ymm4, %ymm5
     vaesenc %ymm9, %ymm8, %ymm9
@@ -717,38 +720,39 @@ SYM(areion512_x8):
 .p2align 6
 .globl SYM(areion512_inverse_x8)
 SYM(areion512_inverse_x8):
-    vmovdqu 0(%rsi), %xmm0
-    vinserti128 $1, 64(%rsi), %ymm0, %ymm0
-    vmovdqu 16(%rsi), %xmm1
-    vinserti128 $1, 80(%rsi), %ymm1, %ymm1
-    vmovdqu 32(%rsi), %xmm2
-    vinserti128 $1, 96(%rsi), %ymm2, %ymm2
     vmovdqu 48(%rsi), %xmm3
     vinserti128 $1, 112(%rsi), %ymm3, %ymm3
-    vmovdqu 128(%rsi), %xmm4
-    vinserti128 $1, 192(%rsi), %ymm4, %ymm4
-    vmovdqu 144(%rsi), %xmm5
-    vinserti128 $1, 208(%rsi), %ymm5, %ymm5
-    vmovdqu 160(%rsi), %xmm6
-    vinserti128 $1, 224(%rsi), %ymm6, %ymm6
+    vmovdqu 32(%rsi), %xmm2
+    vinserti128 $1, 96(%rsi), %ymm2, %ymm2
+    vmovdqu 16(%rsi), %xmm1
+    vinserti128 $1, 80(%rsi), %ymm1, %ymm1
+    vmovdqu 0(%rsi), %xmm0
+    vinserti128 $1, 64(%rsi), %ymm0, %ymm0
     vmovdqu 176(%rsi), %xmm7
     vinserti128 $1, 240(%rsi), %ymm7, %ymm7
-    vmovdqu 256(%rsi), %xmm8
-    vinserti128 $1, 320(%rsi), %ymm8, %ymm8
-    vmovdqu 272(%rsi), %xmm9
-    vinserti128 $1, 336(%rsi), %ymm9, %ymm9
-    vmovdqu 288(%rsi), %xmm10
-    vinserti128 $1, 352(%rsi), %ymm10, %ymm10
+    vmovdqu 160(%rsi), %xmm6
+    vinserti128 $1, 224(%rsi), %ymm6, %ymm6
+    vmovdqu 144(%rsi), %xmm5
+    vinserti128 $1, 208(%rsi), %ymm5, %ymm5
+    vmovdqu 128(%rsi), %xmm4
+    vinserti128 $1, 192(%rsi), %ymm4, %ymm4
     vmovdqu 304(%rsi), %xmm11
     vinserti128 $1, 368(%rsi), %ymm11, %ymm11
-    vmovdqu 384(%rsi), %xmm12
-    vinserti128 $1, 448(%rsi), %ymm12, %ymm12
-    vmovdqu 400(%rsi), %xmm13
-    vinserti128 $1, 464(%rsi), %ymm13, %ymm13
+    vmovdqu 288(%rsi), %xmm10
+    vinserti128 $1, 352(%rsi), %ymm10, %ymm10
+    vmovdqu 272(%rsi), %xmm9
+    vinserti128 $1, 336(%rsi), %ymm9, %ymm9
+    vmovdqu 256(%rsi), %xmm8
+    vinserti128 $1, 320(%rsi), %ymm8, %ymm8
+    vmovdqu 432(%rsi), %xmm15
+    vmovdqu 496(%rsi), %xmm12
+    vinserti128 $1, %xmm12, %ymm15, %ymm15
     vmovdqu 416(%rsi), %xmm14
     vinserti128 $1, 480(%rsi), %ymm14, %ymm14
-    vmovdqu 432(%rsi), %xmm15
-    vinserti128 $1, 496(%rsi), %ymm15, %ymm15
+    vmovdqu 400(%rsi), %xmm13
+    vinserti128 $1, 464(%rsi), %ymm13, %ymm13
+    vmovdqu 384(%rsi), %xmm12
+    vinserti128 $1, 448(%rsi), %ymm12, %ymm12
     vaesenclast Lwide_zero(%rip), %ymm1, %ymm1
     vaesenclast Lwide_zero(%rip), %ymm5, %ymm5
     vaesenclast Lwide_zero(%rip), %ymm9, %ymm9

@@ -190,4 +190,76 @@ theorem disjoint (w : Width) (i j : Fin 8) (h : i < j)
     base + i.val * Safety.size w + a < base + j.val * Safety.size w + b := by
   cases w <;> simp only [Safety.size] at * <;> omega
 
+/-!
+AVX-512 packing in 128-bit units. The unmasked EVEX.512 VSHUFI32X4 takes
+the first two output quarters from source A and the last two from source B.
+Each successive two-bit field of the immediate selects one input quarter.
+See Intel SDM, volume 2, VSHUFI32X4.
+-/
+def maskHalf (j : Nat) : Nat := if j == 0 then 0x44 else 0xee
+def maskEven : Nat := 0x88
+def maskOdd : Nat := 0xdd
+def maskInterleave : Nat := 0xd8
+
+abbrev Zmm := Fin 4 → Block
+abbrev columns : Width → Nat
+  | .w256 => 2
+  | .w512 => 4
+abbrev Column (w : Width) := Fin (columns w)
+abbrev Tile (w : Width) := Column w → Zmm
+
+def shuffle (a b : Zmm) (imm : Nat) (q : Fin 4) : Block :=
+  let sel : Fin 4 := ⟨(imm >>> (2 * q.val)) % 4, Nat.mod_lt _ (by decide)⟩
+  if q.val < 2 then a sel else b sel
+
+/-- First form the two intermediate vectors for a pair of columns,
+then select their even or odd quarters. -/
+def transpose (src : Tile .w512) (col : Column .w512) : Zmm :=
+  let half := maskHalf (col.val / 2)
+  let a := shuffle (src 0) (src 1) half
+  let b := shuffle (src 2) (src 3) half
+  shuffle a b (if col.val % 2 == 0 then maskEven else maskOdd)
+
+def zmmPack : (w : Width) → Tile w → Tile w
+  | .w256 => fun src c =>
+    shuffle (src 0) (src 1) (if c.val == 0 then maskEven else maskOdd)
+  | .w512 => transpose
+
+def zmmUnpack : (w : Width) → Tile w → Tile w
+  | .w256 => fun src j =>
+    let tmp := shuffle (src 0) (src 1) (maskHalf j.val)
+    shuffle tmp tmp maskInterleave
+  | .w512 => transpose
+
+/-- Vector and quarter in a sequence of contiguous 64-byte transfers. -/
+def position (w : Width) (s : Fin 4) (c : Column w) : Column w × Fin 4 :=
+  let word := s.val * (Safety.size w / 16) + c.val
+  (⟨word / 4, by
+    have hc := c.isLt
+    cases w <;> simp [word, Safety.size, columns] at hc ⊢ <;> omega⟩,
+   ⟨word % 4, Nat.mod_lt _ (by decide)⟩)
+
+private theorem four (q : Fin 4) : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by
+  revert q; decide
+
+/-- Each load routes consecutive 128-bit words to the right state and column.
+Each store routes arbitrary result vectors back to exactly those positions. -/
+theorem zmm_layout (w : Width) (src : Tile w) (s : Fin 4) (c : Column w) :
+    let (j, q) := position w s c
+    zmmPack w src c s = src j q ∧ zmmUnpack w src j q = src c s := by
+  cases w
+  · have two : c = 0 ∨ c = 1 := by revert c; decide
+    rcases two with rfl | rfl <;>
+      rcases four s with rfl | rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
+  · rcases four c with rfl | rfl | rfl | rfl <;>
+      rcases four s with rfl | rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
+
+/-- The emitter's 64-byte transfer offset plus the selected quarter is
+exactly the logical state address checked by column_bounds. -/
+theorem zmm_offset (w : Width) (g : Group .zmm) (s : Fin 4) (c : Column w) :
+    let (j, q) := position w s c
+    (g.val * (Safety.size w / 16) + j.val) * 64 + q.val * 16 =
+      (index .zmm g s).val * Safety.size w + 16 * c.val := by
+  cases w <;> simp only [position, index, count, Safety.size] <;> omega
+
 end Areion.Wide

@@ -11,12 +11,12 @@
 SYM(areion256_x8):
     vmovdqu64 0(%rsi), %zmm16
     vmovdqu64 64(%rsi), %zmm17
-    vshufi32x4 $0x88, %zmm17, %zmm16, %zmm0
-    vshufi32x4 $0xdd, %zmm17, %zmm16, %zmm1
+    vshufi32x4 $136, %zmm17, %zmm16, %zmm0
+    vshufi32x4 $221, %zmm17, %zmm16, %zmm1
     vmovdqu64 128(%rsi), %zmm16
     vmovdqu64 192(%rsi), %zmm17
-    vshufi32x4 $0x88, %zmm17, %zmm16, %zmm3
-    vshufi32x4 $0xdd, %zmm17, %zmm16, %zmm4
+    vshufi32x4 $136, %zmm17, %zmm16, %zmm3
+    vshufi32x4 $221, %zmm17, %zmm16, %zmm4
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa64 Lwide_rc0(%rip), %zmm14
     vaesenc %zmm14, %zmm0, %zmm2
@@ -88,16 +88,16 @@ SYM(areion256_x8):
     vaesenclast %zmm15, %zmm4, %zmm4
     vaesenc %zmm0, %zmm2, %zmm0
     vaesenc %zmm3, %zmm5, %zmm3
-    vshufi32x4 $0x44, %zmm1, %zmm0, %zmm16
-    vshufi32x4 $0xd8, %zmm16, %zmm16, %zmm16
-    vshufi32x4 $0xee, %zmm1, %zmm0, %zmm17
-    vshufi32x4 $0xd8, %zmm17, %zmm17, %zmm17
+    vshufi32x4 $68, %zmm1, %zmm0, %zmm16
+    vshufi32x4 $216, %zmm16, %zmm16, %zmm16
+    vshufi32x4 $238, %zmm1, %zmm0, %zmm17
+    vshufi32x4 $216, %zmm17, %zmm17, %zmm17
     vmovdqu64 %zmm16, 0(%rdi)
     vmovdqu64 %zmm17, 64(%rdi)
-    vshufi32x4 $0x44, %zmm4, %zmm3, %zmm16
-    vshufi32x4 $0xd8, %zmm16, %zmm16, %zmm16
-    vshufi32x4 $0xee, %zmm4, %zmm3, %zmm17
-    vshufi32x4 $0xd8, %zmm17, %zmm17, %zmm17
+    vshufi32x4 $68, %zmm4, %zmm3, %zmm16
+    vshufi32x4 $216, %zmm16, %zmm16, %zmm16
+    vshufi32x4 $238, %zmm4, %zmm3, %zmm17
+    vshufi32x4 $216, %zmm17, %zmm17, %zmm17
     vmovdqu64 %zmm16, 128(%rdi)
     vmovdqu64 %zmm17, 192(%rdi)
     vzeroupper
@@ -108,12 +108,12 @@ SYM(areion256_x8):
 SYM(areion256_inverse_x8):
     vmovdqu64 0(%rsi), %zmm16
     vmovdqu64 64(%rsi), %zmm17
-    vshufi32x4 $0x88, %zmm17, %zmm16, %zmm0
-    vshufi32x4 $0xdd, %zmm17, %zmm16, %zmm1
+    vshufi32x4 $136, %zmm17, %zmm16, %zmm0
+    vshufi32x4 $221, %zmm17, %zmm16, %zmm1
     vmovdqu64 128(%rsi), %zmm16
     vmovdqu64 192(%rsi), %zmm17
-    vshufi32x4 $0x88, %zmm17, %zmm16, %zmm3
-    vshufi32x4 $0xdd, %zmm17, %zmm16, %zmm4
+    vshufi32x4 $136, %zmm17, %zmm16, %zmm3
+    vshufi32x4 $221, %zmm17, %zmm16, %zmm4
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa64 Lwide_rc9(%rip), %zmm14
     vaesdeclast %zmm15, %zmm1, %zmm1
@@ -185,16 +185,16 @@ SYM(areion256_inverse_x8):
     vaesenc %zmm14, %zmm3, %zmm5
     vaesenc %zmm1, %zmm2, %zmm1
     vaesenc %zmm4, %zmm5, %zmm4
-    vshufi32x4 $0x44, %zmm1, %zmm0, %zmm16
-    vshufi32x4 $0xd8, %zmm16, %zmm16, %zmm16
-    vshufi32x4 $0xee, %zmm1, %zmm0, %zmm17
-    vshufi32x4 $0xd8, %zmm17, %zmm17, %zmm17
+    vshufi32x4 $68, %zmm1, %zmm0, %zmm16
+    vshufi32x4 $216, %zmm16, %zmm16, %zmm16
+    vshufi32x4 $238, %zmm1, %zmm0, %zmm17
+    vshufi32x4 $216, %zmm17, %zmm17, %zmm17
     vmovdqu64 %zmm16, 0(%rdi)
     vmovdqu64 %zmm17, 64(%rdi)
-    vshufi32x4 $0x44, %zmm4, %zmm3, %zmm16
-    vshufi32x4 $0xd8, %zmm16, %zmm16, %zmm16
-    vshufi32x4 $0xee, %zmm4, %zmm3, %zmm17
-    vshufi32x4 $0xd8, %zmm17, %zmm17, %zmm17
+    vshufi32x4 $68, %zmm4, %zmm3, %zmm16
+    vshufi32x4 $216, %zmm16, %zmm16, %zmm16
+    vshufi32x4 $238, %zmm4, %zmm3, %zmm17
+    vshufi32x4 $216, %zmm17, %zmm17, %zmm17
     vmovdqu64 %zmm16, 128(%rdi)
     vmovdqu64 %zmm17, 192(%rdi)
     vzeroupper
@@ -207,26 +207,26 @@ SYM(areion512_x8):
     vmovdqu64 64(%rsi), %zmm17
     vmovdqu64 128(%rsi), %zmm18
     vmovdqu64 192(%rsi), %zmm19
-    vshufi32x4 $0x44, %zmm17, %zmm16, %zmm20
-    vshufi32x4 $0x44, %zmm19, %zmm18, %zmm21
-    vshufi32x4 $0xee, %zmm17, %zmm16, %zmm22
-    vshufi32x4 $0xee, %zmm19, %zmm18, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm0
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm1
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm2
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm3
+    vshufi32x4 $68, %zmm17, %zmm16, %zmm20
+    vshufi32x4 $68, %zmm19, %zmm18, %zmm21
+    vshufi32x4 $238, %zmm17, %zmm16, %zmm22
+    vshufi32x4 $238, %zmm19, %zmm18, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm0
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm1
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm2
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm3
     vmovdqu64 256(%rsi), %zmm16
     vmovdqu64 320(%rsi), %zmm17
     vmovdqu64 384(%rsi), %zmm18
     vmovdqu64 448(%rsi), %zmm19
-    vshufi32x4 $0x44, %zmm17, %zmm16, %zmm20
-    vshufi32x4 $0x44, %zmm19, %zmm18, %zmm21
-    vshufi32x4 $0xee, %zmm17, %zmm16, %zmm22
-    vshufi32x4 $0xee, %zmm19, %zmm18, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm4
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm5
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm6
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm7
+    vshufi32x4 $68, %zmm17, %zmm16, %zmm20
+    vshufi32x4 $68, %zmm19, %zmm18, %zmm21
+    vshufi32x4 $238, %zmm17, %zmm16, %zmm22
+    vshufi32x4 $238, %zmm19, %zmm18, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm4
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm5
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm6
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm7
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa64 Lwide_rc0(%rip), %zmm14
     vaesenc %zmm1, %zmm0, %zmm1
@@ -393,26 +393,26 @@ SYM(areion512_x8):
     vaesenclast %zmm14, %zmm4, %zmm4
     vaesenc %zmm15, %zmm0, %zmm0
     vaesenc %zmm15, %zmm4, %zmm4
-    vshufi32x4 $0x44, %zmm0, %zmm3, %zmm20
-    vshufi32x4 $0x44, %zmm2, %zmm1, %zmm21
-    vshufi32x4 $0xee, %zmm0, %zmm3, %zmm22
-    vshufi32x4 $0xee, %zmm2, %zmm1, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm16
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm17
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm18
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm19
+    vshufi32x4 $68, %zmm0, %zmm3, %zmm20
+    vshufi32x4 $68, %zmm2, %zmm1, %zmm21
+    vshufi32x4 $238, %zmm0, %zmm3, %zmm22
+    vshufi32x4 $238, %zmm2, %zmm1, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm16
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm17
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm18
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm19
     vmovdqu64 %zmm16, 0(%rdi)
     vmovdqu64 %zmm17, 64(%rdi)
     vmovdqu64 %zmm18, 128(%rdi)
     vmovdqu64 %zmm19, 192(%rdi)
-    vshufi32x4 $0x44, %zmm4, %zmm7, %zmm20
-    vshufi32x4 $0x44, %zmm6, %zmm5, %zmm21
-    vshufi32x4 $0xee, %zmm4, %zmm7, %zmm22
-    vshufi32x4 $0xee, %zmm6, %zmm5, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm16
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm17
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm18
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm19
+    vshufi32x4 $68, %zmm4, %zmm7, %zmm20
+    vshufi32x4 $68, %zmm6, %zmm5, %zmm21
+    vshufi32x4 $238, %zmm4, %zmm7, %zmm22
+    vshufi32x4 $238, %zmm6, %zmm5, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm16
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm17
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm18
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm19
     vmovdqu64 %zmm16, 256(%rdi)
     vmovdqu64 %zmm17, 320(%rdi)
     vmovdqu64 %zmm18, 384(%rdi)
@@ -427,26 +427,26 @@ SYM(areion512_inverse_x8):
     vmovdqu64 64(%rsi), %zmm17
     vmovdqu64 128(%rsi), %zmm18
     vmovdqu64 192(%rsi), %zmm19
-    vshufi32x4 $0x44, %zmm17, %zmm16, %zmm20
-    vshufi32x4 $0x44, %zmm19, %zmm18, %zmm21
-    vshufi32x4 $0xee, %zmm17, %zmm16, %zmm22
-    vshufi32x4 $0xee, %zmm19, %zmm18, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm0
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm1
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm2
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm3
+    vshufi32x4 $68, %zmm17, %zmm16, %zmm20
+    vshufi32x4 $68, %zmm19, %zmm18, %zmm21
+    vshufi32x4 $238, %zmm17, %zmm16, %zmm22
+    vshufi32x4 $238, %zmm19, %zmm18, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm0
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm1
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm2
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm3
     vmovdqu64 256(%rsi), %zmm16
     vmovdqu64 320(%rsi), %zmm17
     vmovdqu64 384(%rsi), %zmm18
     vmovdqu64 448(%rsi), %zmm19
-    vshufi32x4 $0x44, %zmm17, %zmm16, %zmm20
-    vshufi32x4 $0x44, %zmm19, %zmm18, %zmm21
-    vshufi32x4 $0xee, %zmm17, %zmm16, %zmm22
-    vshufi32x4 $0xee, %zmm19, %zmm18, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm4
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm5
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm6
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm7
+    vshufi32x4 $68, %zmm17, %zmm16, %zmm20
+    vshufi32x4 $68, %zmm19, %zmm18, %zmm21
+    vshufi32x4 $238, %zmm17, %zmm16, %zmm22
+    vshufi32x4 $238, %zmm19, %zmm18, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm4
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm5
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm6
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm7
     vpxor %xmm15, %xmm15, %xmm15
     vmovdqa64 Lwide_rc14(%rip), %zmm14
     vaesenclast %zmm15, %zmm1, %zmm1
@@ -673,26 +673,26 @@ SYM(areion512_inverse_x8):
     vaesenc %zmm6, %zmm5, %zmm6
     vaesenc %zmm0, %zmm3, %zmm0
     vaesenc %zmm4, %zmm7, %zmm4
-    vshufi32x4 $0x44, %zmm2, %zmm1, %zmm20
-    vshufi32x4 $0x44, %zmm0, %zmm3, %zmm21
-    vshufi32x4 $0xee, %zmm2, %zmm1, %zmm22
-    vshufi32x4 $0xee, %zmm0, %zmm3, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm16
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm17
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm18
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm19
+    vshufi32x4 $68, %zmm2, %zmm1, %zmm20
+    vshufi32x4 $68, %zmm0, %zmm3, %zmm21
+    vshufi32x4 $238, %zmm2, %zmm1, %zmm22
+    vshufi32x4 $238, %zmm0, %zmm3, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm16
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm17
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm18
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm19
     vmovdqu64 %zmm16, 0(%rdi)
     vmovdqu64 %zmm17, 64(%rdi)
     vmovdqu64 %zmm18, 128(%rdi)
     vmovdqu64 %zmm19, 192(%rdi)
-    vshufi32x4 $0x44, %zmm6, %zmm5, %zmm20
-    vshufi32x4 $0x44, %zmm4, %zmm7, %zmm21
-    vshufi32x4 $0xee, %zmm6, %zmm5, %zmm22
-    vshufi32x4 $0xee, %zmm4, %zmm7, %zmm23
-    vshufi32x4 $0x88, %zmm21, %zmm20, %zmm16
-    vshufi32x4 $0xdd, %zmm21, %zmm20, %zmm17
-    vshufi32x4 $0x88, %zmm23, %zmm22, %zmm18
-    vshufi32x4 $0xdd, %zmm23, %zmm22, %zmm19
+    vshufi32x4 $68, %zmm6, %zmm5, %zmm20
+    vshufi32x4 $68, %zmm4, %zmm7, %zmm21
+    vshufi32x4 $238, %zmm6, %zmm5, %zmm22
+    vshufi32x4 $238, %zmm4, %zmm7, %zmm23
+    vshufi32x4 $136, %zmm21, %zmm20, %zmm16
+    vshufi32x4 $221, %zmm21, %zmm20, %zmm17
+    vshufi32x4 $136, %zmm23, %zmm22, %zmm18
+    vshufi32x4 $221, %zmm23, %zmm22, %zmm19
     vmovdqu64 %zmm16, 256(%rdi)
     vmovdqu64 %zmm17, 320(%rdi)
     vmovdqu64 %zmm18, 384(%rdi)

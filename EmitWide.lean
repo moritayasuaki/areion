@@ -81,30 +81,38 @@ def xmmIO (load : Bool) (w : Width) (p : Layout) (start : Nat) : IO Unit := do
 def ymmIO (load : Bool) (w : Width) (p : Layout) : IO Unit := do
   let rs := lanes w p
   for g in [:4] do
-    for (r, j) in rs.zipIdx do
+    for (r, j) in (if load then rs.zipIdx.reverse else rs.zipIdx) do
       let a := (2*g * rs.length + j) * 16
       let b := a + rs.length * 16
       let d := slot w g r
       if load then
         emit s!"vmovdqu {a}(%rsi), %xmm{d}"
-        emit s!"vinserti128 $1, {b}(%rsi), %ymm{d}, %ymm{d}"
+        -- QEMU before feea87cd reads 32 bytes for a 16-byte VINSERT
+        -- memory operand. Load the final word explicitly. Descending
+        -- column order leaves this group's r0 available as scratch.
+        if g == 3 && j + 1 == rs.length then
+          let tmp := slot w g .r0
+          emit s!"vmovdqu {b}(%rsi), %xmm{tmp}"
+          emit s!"vinserti128 $1, %xmm{tmp}, %ymm{d}, %ymm{d}"
+        else
+          emit s!"vinserti128 $1, {b}(%rsi), %ymm{d}, %ymm{d}"
       else
         emit s!"vmovdqu %xmm{d}, {a}(%rdi)"
         emit s!"vextracti128 $1, %ymm{d}, {b}(%rdi)"
 
-def shuffle (dst a b : Nat) (mask : String) :=
-  emit s!"vshufi32x4 {mask}, %zmm{b}, %zmm{a}, %zmm{dst}"
+def shuffle (dst a b : Nat) (mask : Nat) :=
+  emit s!"vshufi32x4 ${mask}, %zmm{b}, %zmm{a}, %zmm{dst}"
 
 -- Self-inverse 4x4 transpose in 128-bit units. All 16 input bytes of
 -- each AES word stay together. Registers 20..23 are scratch.
 def transpose (src dst : Nat → Nat) : IO Unit := do
   for j in [:2] do
-    let mask := if j == 0 then "$0x44" else "$0xee"
+    let mask := Wide.maskHalf j
     shuffle (20+2*j) (src 0) (src 1) mask
     shuffle (21+2*j) (src 2) (src 3) mask
   for j in [:2] do
-    shuffle (dst (2*j)) (20+2*j) (21+2*j) "$0x88"
-    shuffle (dst (2*j+1)) (20+2*j) (21+2*j) "$0xdd"
+    shuffle (dst (2*j)) (20+2*j) (21+2*j) Wide.maskEven
+    shuffle (dst (2*j+1)) (20+2*j) (21+2*j) Wide.maskOdd
 
 def zmmIO (load : Bool) (w : Width) (p : Layout) : IO Unit := do
   let rs := lanes w p
@@ -116,14 +124,14 @@ def zmmIO (load : Bool) (w : Width) (p : Layout) : IO Unit := do
       for j in [:rs.length] do emit s!"vmovdqu64 {off j}(%rsi), %zmm{tmp j}"
       if w == .w512 then transpose tmp word
       else
-        shuffle (word 0) 16 17 "$0x88"
-        shuffle (word 1) 16 17 "$0xdd"
+        shuffle (word 0) 16 17 Wide.maskEven
+        shuffle (word 1) 16 17 Wide.maskOdd
     else
       if w == .w512 then transpose word tmp
       else
         for j in [:2] do
-          shuffle (tmp j) (word 0) (word 1) (if j == 0 then "$0x44" else "$0xee")
-          shuffle (tmp j) (tmp j) (tmp j) "$0xd8"
+          shuffle (tmp j) (word 0) (word 1) (Wide.maskHalf j)
+          shuffle (tmp j) (tmp j) (tmp j) Wide.maskInterleave
       for j in [:rs.length] do emit s!"vmovdqu64 %zmm{tmp j}, {off j}(%rdi)"
 
 def routine (m : Mode) (w : Width) (dir : Direction) : IO Unit := do
