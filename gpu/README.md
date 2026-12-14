@@ -1,9 +1,17 @@
 # GPU permutations
 
-`generate.py` emits two forward kernels, `areion256` and `areion512`, for AMD
-CDNA 2 (`gfx90a`, wave64) and NVIDIA Ampere (PTX 7.0, `sm_80`). Each thread
-permutes one whole state. The assembly generators share their register
-schedule, round constants and AES table. Neither path requires a GPU C compiler.
+`generate.py` emits two forward kernels, `areion256` and `areion512`. Each thread
+permutes one whole state. Both generators share the register schedule,
+round constants and AES table. Neither path requires a GPU C compiler.
+
+| GPU family | Assembly or cubin target |
+| --- | --- |
+| AMD CDNA 2 | `gfx90a` (wave64) |
+| AMD CDNA 3 | `gfx942` (wave64) |
+| NVIDIA Ampere | `sm_80`, `sm_86`, `sm_87` |
+| NVIDIA Ada | `sm_89` |
+| NVIDIA Hopper | `sm_90` |
+| NVIDIA Blackwell | `sm_100`, `sm_120` |
 
 **Research only.** The AES lookup addresses depend on state bytes. Keep
 secrets out of these kernels. Lean checks the [round arithmetic](../Areion/Portable.lean)
@@ -20,8 +28,8 @@ python3 gpu/test.py
 ```
 
 The test interprets the arithmetic and table loads in the emitted round
-loops for one active thread. It compares both widths and both targets with
-the zero and counting inputs in [draft-sakemi-areion-01, Appendix B](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).
+loops for one active thread. It checks both widths in both AMD sources
+and the shared PTX against the zero and counting inputs in [draft-sakemi-areion-01, Appendix B](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).
 The simulator assumes input words already reside in registers. GPU launch,
 bounds masking, global input/output accesses, instruction scheduling and
 the resulting machine code still need validation on physical devices.
@@ -29,10 +37,15 @@ the resulting machine code still need validation on physical devices.
 ### AMD
 
 Use Clang with the AMDGPU backend and the ELF linker from LLVM or ROCm.
+The target in the assembly and HSA metadata must match `-mcpu`. The
+`gfx942` descriptor omits the flat scratch reservation because this
+target has architected flat scratch.
 
 ```sh
-clang --target=amdgcn-amd-amdhsa -mcpu=gfx90a -c build/areion-gfx90a.s -o build/areion-gfx90a.o
-ld.lld -shared build/areion-gfx90a.o -o build/areion.hsaco
+for target in gfx90a gfx942; do
+  clang --target=amdgcn-amd-amdhsa -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
+  ld.lld -shared "build/areion-$target.o" -o "build/areion-$target.hsaco"
+done
 ```
 
 The HSA code object uses the v5 ABI. Kernel argument storage is 24 bytes
@@ -42,7 +55,19 @@ thread index from `v0`.
 
 ### NVIDIA
 
-Assemble with the CUDA Toolkit.
+The shared PTX 7.0 source declares `sm_80` as its minimum target. With a
+[CUDA 12.8 toolkit](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-compiler-driver-nvcc/index.html)
+or another toolkit supporting all seven targets, run
+
+```sh
+python3 gpu/generate.py build --ptxas ptxas
+```
+
+This invokes `ptxas -O3 -v` separately for each architecture and writes
+`build/areion-<target>.cubin` for each NVIDIA target in the table.
+The assembler chooses the native schedule and reports register use and
+spills. To build just one target, use the corresponding
+`-arch` value, for example
 
 ```sh
 ptxas -arch=sm_80 build/areion.ptx -o build/areion.cubin
@@ -74,12 +99,13 @@ Threads with indices at or above `count` skip all state reads and writes.
 On 64-bit Linux with a matching GPU, assemble and link the appropriate
 module above. Run the check from the repository root with Python 3.9+
 and the ROCm HIP runtime or the NVIDIA CUDA driver available to the
-dynamic loader. The probe uses the first visible device. These commands
-exercise the HIP and CUDA paths respectively.
+dynamic loader. The probe uses the first visible device. Set
+`AREION_GPU_MODULE` to the matching code object. The default paths remain
+`build/areion.hsaco` for AMD and `build/areion.cubin` for NVIDIA.
 
 ```sh
-AREION_GPU=amd risp bench/check.risp ./gpu/probe.py
-AREION_GPU=nvidia risp bench/check.risp ./gpu/probe.py
+AREION_GPU=amd AREION_GPU_MODULE=build/areion-gfx942.hsaco risp bench/check.risp ./gpu/probe.py
+AREION_GPU=nvidia AREION_GPU_MODULE=build/areion-sm_89.cubin risp bench/check.risp ./gpu/probe.py
 ```
 
 Each probe first launches 65 states in two groups. It checks both
@@ -96,5 +122,6 @@ the amortized time per state in a batch. This measures aggregate device
 throughput and excludes host transfers. The CPU probe uses a serial
 dependency chain, so its per-call timing answers a different question.
 
-The kernels have been assembled and the scalar tests have passed.
-The device path still needs a run on supported hardware.
+Both AMD targets have been assembled and linked. All three source files
+passed the scalar tests. No physical GPU has been tested. Target selection
+alone gives no evidence of a speedup.

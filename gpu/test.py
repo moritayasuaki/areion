@@ -1,7 +1,7 @@
 """Scalar checks of the arithmetic in the actual emitted GPU round loops."""
 
-import contextlib
-import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import re
 import struct
 import unittest
@@ -82,16 +82,29 @@ def simulate(source, block, ptx):
 
 class KernelTest(unittest.TestCase):
     def test_vectors(self):
-        for emit in (generate.amd, generate.ptx):
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                emit()
-            for bits, outputs in VECTORS.items():
-                size = bits // 8
-                inputs = (bytes(size), bytes(range(size)))
-                for index, (block, expected) in enumerate(zip(inputs, outputs)):
-                    with self.subTest(target=emit.__name__, bits=bits, index=index):
-                        result = simulate(out.getvalue(), block, emit is generate.ptx)
-                        self.assertEqual(result.hex(), expected)
+        with TemporaryDirectory() as directory:
+            outdir = Path(directory)
+            generate.generate(outdir)
+            for target in generate.AMD_TARGETS:
+                with self.subTest(target=target):
+                    source = (outdir / f"areion-{target}.s").read_text()
+                    triple = f"amdgcn-amd-amdhsa-unknown-{target}"
+                    self.assertIn(f'.amdgcn_target "{triple}"', source)
+                    self.assertIn(f"amdhsa.target: {triple}", source)
+                    self.assertEqual(source.count(".amdhsa_reserve_flat_scratch"),
+                                     2 if target == "gfx90a" else 0)
+                    self.check_vectors(source, False)
+            with self.subTest(target="ptx"):
+                self.check_vectors((outdir / "areion.ptx").read_text(), True)
+
+    def check_vectors(self, source, ptx):
+        for bits, outputs in VECTORS.items():
+            size = bits // 8
+            inputs = (bytes(size), bytes(range(size)))
+            for index, (block, expected) in enumerate(zip(inputs, outputs)):
+                with self.subTest(bits=bits, index=index):
+                    result = simulate(source, block, ptx)
+                    self.assertEqual(result.hex(), expected)
 
 
 if __name__ == "__main__":

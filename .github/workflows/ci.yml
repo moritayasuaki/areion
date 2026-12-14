@@ -34,8 +34,20 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: |
           sudo apt-get update
-          sudo apt-get install -y wabt clang-18 gcc-riscv64-linux-gnu qemu-user
+          sudo apt-get install -y wabt clang-18 lld-18 gcc-riscv64-linux-gnu qemu-user
       - run: make test-wasm test-gpu
+      - name: Assemble and link both AMD GPU targets
+        run: |
+          for target in gfx90a gfx942; do
+            clang-18 --target=amdgcn-amd-amdhsa -mcpu="$target" -c "build/areion-$target.s" -o "build/areion-$target.o"
+            ld.lld-18 -shared "build/areion-$target.o" -o "build/areion-$target.hsaco"
+          done
+      - name: Assemble NVIDIA targets with CUDA 12.8
+        run: |
+          echo 'nvidia-cuda-nvcc-cu12==12.8.93 --hash=sha256:2d6dc36fb7cb5ac9c0b8825bc13d193c35487a315664007287d0126531238011' > build/ptxas.txt
+          python3 -m pip install --only-binary=:all: --no-deps --require-hashes --target build/cuda -r build/ptxas.txt
+          python3 gpu/generate.py build --ptxas build/cuda/nvidia/cuda_nvcc/bin/ptxas
+          ls -l build/*.cubin
       - name: Run RV64 vector AES under QEMU
         run: |
           mkdir -p build/riscv64

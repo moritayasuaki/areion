@@ -14,7 +14,8 @@ from vectors import VECTORS
 
 def run(backend, bits, stack):
     hip = backend == "amd"
-    path = Path("build") / ("areion.hsaco" if hip else "areion.cubin")
+    default = Path("build") / ("areion.hsaco" if hip else "areion.cubin")
+    path = Path(os.getenv("AREION_GPU_MODULE", default))
     if not path.is_file():
         raise RuntimeError(f"missing {path} (see gpu/README.md)")
     if not sys.platform.startswith("linux") or c.sizeof(c.c_void_p) != 8:

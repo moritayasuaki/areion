@@ -1,7 +1,9 @@
 """Emit experimental AMDGCN and PTX forward kernels. See README.md for the ABI."""
 
 from argparse import ArgumentParser
+from contextlib import redirect_stdout
 from pathlib import Path
+import subprocess
 
 # IACR ePrint 2023/794, Table 1. Low word first in each 16-byte AES state.
 RC = (
@@ -22,6 +24,8 @@ RC = (
     0x5748986263E8144055CA396A2AAB10B6,
 )
 ROUNDS = {256: 10, 512: 15}
+AMD_TARGETS = ("gfx90a", "gfx942")
+NVIDIA_TARGETS = ("sm_80", "sm_86", "sm_87", "sm_89", "sm_90", "sm_100", "sm_120")
 
 
 def xtime(x):
@@ -198,7 +202,7 @@ def amd_op(op, dst, src, shift):
         raise ValueError(op)
 
 
-def emit_amd(bits):
+def emit_amd(bits, target):
     name = f"areion{bits}"
     print(f"""
 .text
@@ -258,13 +262,18 @@ def emit_amd(bits):
     .amdhsa_next_free_vgpr 46
     .amdhsa_next_free_sgpr 16
     .amdhsa_accum_offset 48
-    .amdhsa_reserve_vcc 1
-    .amdhsa_reserve_flat_scratch 0
-.end_amdhsa_kernel""")
+    .amdhsa_reserve_vcc 1""")
+    # gfx942 has architected flat scratch and rejects the reservation directive.
+    if target == "gfx90a":
+        print("    .amdhsa_reserve_flat_scratch 0")
+    print(".end_amdhsa_kernel")
 
 
-def amd():
-    print(""".amdgcn_target "amdgcn-amd-amdhsa-unknown-gfx90a"
+def amd(target="gfx90a"):
+    if target not in AMD_TARGETS:
+        raise ValueError(f"unsupported AMDGPU target: {target}")
+    triple = f"amdgcn-amd-amdhsa-unknown-{target}"
+    print(f""".amdgcn_target "{triple}"
 .amdhsa_code_object_version 5
 
 ; Research only. T-table addresses depend on the state.
@@ -274,12 +283,12 @@ areion_data:""")
     for row in table_lines():
         print("    .long " + row)
     for bits in ROUNDS:
-        emit_amd(bits)
-    print("""
+        emit_amd(bits, target)
+    print(f"""
 .amdgpu_metadata
 ---
 amdhsa.version: [1, 2]
-amdhsa.target: amdgcn-amd-amdhsa-unknown-gfx90a
+amdhsa.target: {triple}
 amdhsa.kernels:""")
     for bits in ROUNDS:
         print(f"""  - .name: areion{bits}
@@ -300,12 +309,27 @@ amdhsa.kernels:""")
     print("...\n.end_amdgpu_metadata")
 
 
+def generate(outdir, ptxas=None):
+    outdir.mkdir(parents=True, exist_ok=True)
+    for target in AMD_TARGETS:
+        source = outdir / f"areion-{target}.s"
+        with source.open("w", encoding="ascii") as file, redirect_stdout(file):
+            amd(target)
+    source = outdir / "areion.ptx"
+    with source.open("w", encoding="ascii") as file, redirect_stdout(file):
+        ptx()
+    # PTX declares the minimum SM. Let ptxas schedule and encode each cubin.
+    if ptxas:
+        for target in NVIDIA_TARGETS:
+            output = outdir / f"areion-{target}.cubin"
+            subprocess.run([ptxas, f"-arch={target}", "-O3", "-v", source, "-o", output],
+                           check=True)
+
+
 if __name__ == "__main__":
-    from contextlib import redirect_stdout
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("outdir", type=Path)
-    outdir = parser.parse_args().outdir
-    outdir.mkdir(parents=True, exist_ok=True)
-    for name, emit in (("areion-gfx90a.s", amd), ("areion.ptx", ptx)):
-        with (outdir / name).open("w", encoding="ascii") as file, redirect_stdout(file):
-            emit()
+    parser.add_argument("--ptxas", metavar="EXE",
+                        help="also build cubins for " + ", ".join(NVIDIA_TARGETS))
+    args = parser.parse_args()
+    generate(args.outdir, args.ptxas)

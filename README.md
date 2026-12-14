@@ -20,8 +20,8 @@ data-dependent table lookups and must only process public test inputs.
 | x86-64 | AES-NI, System V ABI or macOS | Both | Linux CI and QEMU, AES-NI and optional VEX.128 |
 | RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
 | WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
-| AMD GPU | CDNA 2, gfx90a, wave64 | Forward | Assembled, linked, round loops simulated |
-| NVIDIA GPU | Ampere, sm_80, PTX 7.0 | Forward | Assembled with ptxas, round loops simulated |
+| AMD GPU | CDNA 2 or 3, gfx90a or gfx942, wave64 | Forward | Assembled, linked, round loops simulated |
+| NVIDIA GPU | Ampere through Blackwell, PTX 7.0 | Forward | Assembled with ptxas, round loops simulated |
 
 No physical GPU run has been verified. The CPU build selects one target,
 with no runtime feature detection. Check hardware support before calling it.
@@ -97,7 +97,7 @@ also assume their listed ISA extensions are available.
 | `make test` | None | Published vectors, overlaps, canaries, guard pages, read-only input and round trips |
 | `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
 | `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
-| `make test-gpu` | Python 3.9+ | Generate both GPU assembly files and simulate their round loops |
+| `make test-gpu` | Python 3.9+ | Generate AMD and NVIDIA assembly and simulate their round loops |
 | `make test-tune` | Python 3.9+ | CPU feature decisions, timing thresholds and assembly selection |
 | `make test-risp` | Risp | Parser, median and threshold behavior |
 | `make verify` | All of the above | All checks on the current host |
