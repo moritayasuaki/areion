@@ -174,7 +174,8 @@ and VAES-256 routines cache two constants for Areion-256.
 | `make verify` | All of the above | All checks on the current host |
 
 Use `make regen` after changing [the register programs](Areion/Program.lean)
-or either emitter ([single](Emit.lean), [batch](EmitWide.lean)). The build pins Lean in `lean-toolchain` and
+or the emitters ([single](Emit.lean), [x86](EmitWide.lean), [Arm](EmitArmWide.lean),
+[RISC-V](EmitRVWide.lean) and [bulk](Areion/Stream.lean)). The build pins Lean in `lean-toolchain` and
 requires no third-party Lean packages. The test vectors come from
 [Appendix B.1–B.2 of the paper](https://eprint.iacr.org/2023/794.pdf#page=47)
 and also appear in [draft-sakemi-areion-01](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).

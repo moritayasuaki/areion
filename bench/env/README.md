@@ -36,6 +36,17 @@ execution order, output digest and medians. The units are nanoseconds per
 state, nanoseconds per call and decimal MB/s of input. One state is 32 or
 64 bytes. Tune again after moving to a different processor.
 
+## Compare bulk and standalone APIs
+
+Use `make bench-bulk` or `make ARCH=tuned WIDE=tuned bench-bulk` after
+tuning. All three probes are built from the same C source. Each round
+updates 256 states by default. The `c` row uses one bulk entry, `x8` uses
+32 calls to the standalone eight-state kernel, and `scalar` uses 256 calls
+to the standalone scalar function. This holds independent input count
+and buffer layout constant. Change sizes with `ENV_ARGS="--batches 8,17,256"`.
+The x8 control handles a partial group using the scalar routine.
+The output is `build/<arch>/<wide>/bulk.csv`.
+
 ## Method
 
 * Build one [assembly object](../../asm/many.S) and link it into each

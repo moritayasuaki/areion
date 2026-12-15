@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "areion.h"
 #include "areion_many.h"
+#include "areion_x8.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,10 +39,37 @@ static uint64_t ns(void) {
     elapsed = ns() - start;                                  \
 } while (0)
 
+/* Use standalone libraries as controls on exactly the same state array. */
+#if defined(LOOP_SCALAR) || defined(LOOP_X8)
+#ifdef LOOP_X8
+#define GROUPS(fn) do {                                      \
+    for (; lane + 8 <= batch; lane += 8) {                   \
+        uint8_t *p = buf + lane * stride;                    \
+        fn##_x8(p, p);                                       \
+    }                                                        \
+} while (0)
+#else
+#define GROUPS(fn) ((void)0)
+#endif
+#define RUN(fn) do {                                         \
+    const size_t stride = len / batch;                       \
+    uint64_t start = ns();                                   \
+    for (size_t i = 0; i < rounds; ++i) {                    \
+        size_t lane = 0;                                     \
+        GROUPS(fn);                                          \
+        for (; lane < batch; ++lane) {                       \
+            uint8_t *p = buf + lane * stride;                \
+            fn(p, p);                                        \
+        }                                                    \
+    }                                                        \
+    elapsed = ns() - start;                                  \
+} while (0)
+#else
 #define RUN(fn) do {                                         \
     if (batch == 1) MEASURE(fn(buf, buf));                   \
     else MEASURE(fn##_many(buf, buf, batch));                \
 } while (0)
+#endif
 
 int main(int argc, char **argv) {
     if (argc != 4) usage();

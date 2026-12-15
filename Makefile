@@ -9,7 +9,7 @@ endif
 WARN := -Wall -Wextra -Werror -pedantic
 OBJ := build/$(ARCH)/areion.o
 LIB := build/$(ARCH)/libareion.a
-WAT2WASM ?= wat2wasm
+WAT2WASM ?= $(if $(wildcard build/tools/wabt/bin/wat2wasm),build/tools/wabt/bin/wat2wasm,wat2wasm)
 RISP ?= risp
 CPUS := arm64 arm64_base x86_64 x86_vex riscv64
 WIDE_CPUS := arm64_x8 riscv64_x8 x86_avx2 x86_vaes256 x86_vaes512

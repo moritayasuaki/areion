@@ -132,7 +132,7 @@ jobs:
           cc --version
           if [ -n "$(./build/x86-profile --wide)" ]; then
             make compare-wide
-            make ARCH=tuned WIDE=tuned bench-env
+            make ARCH=tuned WIDE=tuned bench-env bench-bulk
           else
             make tune
           fi
@@ -143,4 +143,5 @@ jobs:
           path: |
             build/x86*/compare-*.csv
             build/tuned/tuned/env*.csv
+            build/tuned/tuned/bulk.csv
           if-no-files-found: error

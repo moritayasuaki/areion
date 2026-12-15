@@ -26,7 +26,7 @@ test-many: check-wide $(MANY_DIR)/test-many $(MANY_DIR)/test-vectors
 
 GO ?= $(if $(wildcard build/tools/go/bin/go),$(CURDIR)/build/tools/go/bin/go,go)
 RUSTC ?= rustc
-ENV_HEADERS := include/areion.h include/areion_many.h
+ENV_HEADERS := include/areion.h include/areion_many.h include/areion_x8.h
 ENV_BINS := $(addprefix $(MANY_DIR)/env-,c rust go)
 
 $(MANY_DIR)/env-c: bench/env/c.c $(ENV_HEADERS) $(MANY_LIB)
@@ -62,3 +62,18 @@ bench-env: test test-many test-env env-probes
 	  --probe go=$(MANY_DIR)/env-go --profile $(ARCH)/$(WIDE) --output $(MANY_DIR)/env.csv \
 	  --version "c=$$($(CC) --version | head -1)" --version "rust=$$($(RUSTC) -V)" \
 	  --version "go=$$($(GO) version)" $(ENV_EXTRA) $(ENV_ARGS)
+
+
+# Same C harness with either one bulk call or a loop over standalone APIs.
+$(MANY_DIR)/loop-scalar: bench/env/c.c $(ENV_HEADERS) $(LIB) | $(MANY_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude -DLOOP_SCALAR $< $(LIB) $(LDFLAGS) -o $@
+
+$(MANY_DIR)/loop-x8: bench/env/c.c $(ENV_HEADERS) $(LIB) $(WIDE_LIB) | $(MANY_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude -DLOOP_X8 $< $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $@
+
+.PHONY: bench-bulk
+bench-bulk: test-many $(MANY_DIR)/env-c $(MANY_DIR)/loop-scalar $(MANY_DIR)/loop-x8
+	python3 bench/env/run.py --probe c=$(MANY_DIR)/env-c --probe scalar=$(MANY_DIR)/loop-scalar \
+	  --probe x8=$(MANY_DIR)/loop-x8 --profile $(ARCH)/$(WIDE) --output $(MANY_DIR)/bulk.csv \
+	  --version "c=$$($(CC) --version | head -1)" --version "scalar=$$($(CC) --version | head -1)" \
+	  --version "x8=$$($(CC) --version | head -1)" --batches 256 $(ENV_ARGS)
