@@ -1,5 +1,8 @@
 # Areion CPU comparison
 
+See [bulk calls and language runtimes](BULK.md) for the latest CPU,
+WebAssembly and caller benchmarks.
+
 For eight independent states per call, see the [AVX2 and VAES throughput report](WIDE.md).
 
 Run `make compare` on an Arm64 AES or x86-64 AES-NI host with Git, a C11

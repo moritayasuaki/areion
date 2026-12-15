@@ -1,5 +1,8 @@
 # Areion on Intel and AMD
 
+These runs predate the bulk API. See the [new comparisons](BULK.md)
+for the revised x8 schedules and caller measurements.
+
 **The tuner selected 256-bit VAES for 15 of 16 processor and operation
 combinations.** For Areion-512 forward on AMD EPYC 9V45, 512-bit VAES
 won with 3.58 ns per state, compared with 9.91 ns for AES-NI and 4.59 ns

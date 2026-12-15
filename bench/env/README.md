@@ -1,5 +1,8 @@
 # Comparing language callers
 
+[Measured results and raw samples](../BULK.md) are available for Apple M4
+and Intel Xeon hosts.
+
 Measure the same native Areion permutation from [C](c.c), [Rust](rust.rs),
 [Go with cgo](go.go) and optionally [Python with ctypes](python.py).
 Use this to choose a call size for a particular runtime. A single-state

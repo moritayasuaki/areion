@@ -118,7 +118,9 @@ AES-NI processor use the original scalar archive.
 
 Run **`make bench-env`** to measure C, Rust and Go against the same assembly.
 Add `ENV_PYTHON=1` for Python with ctypes. The [language benchmark guide](bench/env/README.md)
-covers tuning, adding a caller and reading the results.
+covers tuning, adding a caller and reading the results. Use `make bench-bulk`
+to compare one bulk call with C loops over the scalar and x8 routines.
+See [measurements on M4 and Xeon](bench/BULK.md) for results and raw data.
 
 ## Eight independent states on Intel, AMD, Arm and RISC-V
 
