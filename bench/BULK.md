@@ -37,6 +37,12 @@ and languages for all twelve combinations of operation and batch.
 | [Xeon 6975P-C](results/env-xeon6975pc.csv) | 1 | 17.645 | 17.628 | 26.111 | 18.664 | 18.607 | 29.907 |
 | [Xeon 6975P-C](results/env-xeon6975pc.csv) | 8 | 2.605 | 2.498 | 4.119 | 5.238 | 5.334 | 8.374 |
 | [Xeon 6975P-C](results/env-xeon6975pc.csv) | 256 | 2.035 | 2.024 | 2.134 | 5.130 | 5.048 | 5.255 |
+| [EPYC 7763](results/env-epyc7763.csv) | 1 | 27.851 | 27.828 | 42.110 | 26.359 | 26.371 | 44.468 |
+| [EPYC 7763](results/env-epyc7763.csv) | 8 | 4.117 | 4.093 | 6.652 | 6.973 | 6.956 | 11.943 |
+| [EPYC 7763](results/env-epyc7763.csv) | 256 | 3.546 | 3.552 | 3.699 | 6.967 | 6.927 | 7.520 |
+| [EPYC 9V74](results/env-epyc9v74.csv) | 1 | 24.410 | 24.383 | 39.370 | 23.069 | 23.026 | 40.637 |
+| [EPYC 9V74](results/env-epyc9v74.csv) | 8 | 3.329 | 3.320 | 6.220 | 5.743 | 5.769 | 9.727 |
+| [EPYC 9V74](results/env-epyc9v74.csv) | 256 | 2.733 | 2.730 | 2.958 | 5.557 | 5.547 | 5.753 |
 
 In a separate [eight-sample M4 run including Python](results/env-m4-python.csv),
 Python 3.15 via ctypes took 161.62, 26.63 and 2.88 ns per Areion-256 state
@@ -63,6 +69,14 @@ median. These independent samples are separate from the paired Risp trials.
 | [Xeon 6975P-C](results/bulk-xeon6975pc.csv) | 256 inverse | 4.970 | 2.126 | 2.123 | 2.34× |
 | [Xeon 6975P-C](results/bulk-xeon6975pc.csv) | 512 forward | 11.061 | 5.205 | 5.083 | 2.18× |
 | [Xeon 6975P-C](results/bulk-xeon6975pc.csv) | 512 inverse | 9.981 | 4.422 | 4.328 | 2.31× |
+| [EPYC 7763](results/bulk-epyc7763.csv) | 256 forward | 7.016 | 3.548 | 3.527 | 1.99× |
+| [EPYC 7763](results/bulk-epyc7763.csv) | 256 inverse | 9.576 | 4.249 | 4.300 | 2.23× |
+| [EPYC 7763](results/bulk-epyc7763.csv) | 512 forward | 14.351 | 6.927 | 6.963 | 2.06× |
+| [EPYC 7763](results/bulk-epyc7763.csv) | 512 inverse | 17.540 | 6.744 | 6.722 | 2.61× |
+| [EPYC 9V74](results/bulk-epyc9v74.csv) | 256 forward | 5.887 | 2.743 | 2.744 | 2.15× |
+| [EPYC 9V74](results/bulk-epyc9v74.csv) | 256 inverse | 8.119 | 3.691 | 3.686 | 2.20× |
+| [EPYC 9V74](results/bulk-epyc9v74.csv) | 512 forward | 12.515 | 5.552 | 5.538 | 2.26× |
+| [EPYC 9V74](results/bulk-epyc9v74.csv) | 512 inverse | 15.152 | 5.203 | 5.196 | 2.92× |
 
 The M4 x8 loop was about 5% faster than the bulk entry for 256 forward.
 For a C application already using x8, measure before switching. The bulk
@@ -84,11 +98,16 @@ AES-NI routines and the tuned scalar routines.
 | [Apple M4](results/x8-m4-gmo.csv) | Arm AES | 1.83× | 1.66× | 1.20× | 1.24× |
 | [Xeon 8370C](results/bulk-x8-xeon8370c.csv) | VAES-256 | 1.74× | 1.66× | 2.21× | 5.16× |
 | [Xeon 6975P-C](results/bulk-x8-xeon6975pc.csv) | VAES-256 | 1.68× | 1.48× | 1.93× | 4.15× |
+| [EPYC 7763](results/bulk-x8-epyc7763.csv) | VAES-256 | 1.62× | 1.68× | 2.03× | 4.05× |
+| [EPYC 9V74](results/bulk-x8-epyc9v74.csv) | VAES-256 | 1.74× | 1.72× | 2.12× | 4.41× |
 
 The M4 used the fused forward and original inverse scalar routines.
 [Raw M4 comparisons with tuned scalar](results/x8-m4-scalar.csv) give
-1.21–1.83×. The two Intel runs used VAES-256 for all four x8 operations.
-Both used VEX.128 for 256 forward and 512 inverse. The 8370C also used
+1.21–1.83×. All four x86 hosts picked VAES-256 for every x8 operation.
+The EPYC 7763 lacked AVX-512F. The three hosts with AVX-512F also ran
+the VAES-512 benchmarks. Both AMD hosts used AES-NI for the scalar
+functions except 512 inverse, which used VEX.128. Both Intel hosts
+used VEX.128 for 256 forward and 512 inverse. The 8370C also used
 VEX.128 for the other two operations. The 6975P-C retained AES-NI for those.
 
 ## WebAssembly and GPU work
@@ -136,7 +155,9 @@ choice for a larger buffer.
   for the language and Risp comparisons.
 * [Xeon 6975P-C, Ubuntu latest](https://github.com/moritayasuaki/areion/actions/runs/49497914147/job/152380633378)
   for the equal-work C comparison with the same selected schedules.
+* [AMD EPYC 7763, Ubuntu 24.04](https://github.com/moritayasuaki/areion/actions/runs/49498433529/job/152382401768)
+  and [AMD EPYC 9V74, Ubuntu latest](https://github.com/moritayasuaki/areion/actions/runs/49498433529/job/152382401698)
+  for the language, equal-work C and Risp comparisons.
 * The [earlier EPYC and Xeon report](WIDE.md) covers a previous revision.
-  Only Intel x86 hosts were assigned to the runs above. The updated x86
-  schedules passed scalar QEMU tests on EPYC, Rome and Milan. The x8 and
-  bulk paths also passed on the emulated Milan profile with VAES enabled.
+  The updated x86 code also passed scalar QEMU tests on EPYC, Rome and
+  Milan and x8 and bulk tests on the emulated Milan profile with VAES.

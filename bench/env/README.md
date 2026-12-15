@@ -1,7 +1,7 @@
 # Comparing language callers
 
-[Measured results and raw samples](../BULK.md) are available for Apple M4
-and Intel Xeon hosts.
+[Measured results and raw samples](../BULK.md) are available for Apple M4,
+Intel Xeon and AMD EPYC hosts.
 
 Measure the same native Areion permutation from [C](c.c), [Rust](rust.rs),
 [Go with cgo](go.go) and optionally [Python with ctypes](python.py).
