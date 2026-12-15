@@ -1,6 +1,7 @@
 ;; Areion, ePrint 2023/794, sections 2 and 3. Requires standard Wasm SIMD.
 ;; All input bytes are loaded before writing. There is no reserved memory.
-;; The S-box avoids indexed tables, but engines do not promise constant time.
+;; S-box swizzles use register constants with no input-dependent memory
+;; addresses. Wasm engines do not promise constant time.
 (module
   (memory (export "memory") 1)
 
@@ -10,51 +11,66 @@
       (v128.and (i8x16.shr_s (local.get $a) (i32.const 7))
                 (i8x16.splat (i32.const 0x1b)))))
 
-  (func $mul (param $a v128) (param $b v128) (result v128)
-    (local $z v128) (local $n i32)
-    (local.set $n (i32.const 8))
-    (loop $bit
-      ;; Expand each low bit to a full byte mask.
-      (local.set $z (v128.xor (local.get $z)
-        (v128.and (local.get $a)
-          (i8x16.shr_s (i8x16.shl (local.get $b) (i32.const 7)) (i32.const 7)))))
-      (local.set $a (call $xtime (local.get $a)))
-      (local.set $b (i8x16.shr_u (local.get $b) (i32.const 1)))
-      (br_if $bit (local.tee $n (i32.sub (local.get $n) (i32.const 1)))))
-    (local.get $z))
+  ;; Represent an AES byte as a*z+b over GF(16), packed as high/low nibbles.
+  ;; The GF(16) generator g = 0x5c satisfies g^4+g+1 = 0 in the AES field.
+  ;; z = 0xa2 satisfies z^2+z+g^3 = 0. The basis changes are binary linear,
+  ;; so XOR the images of the two nibbles, folding any affine offset into lo.
+  (func $basis (param $x v128) (param $lo v128) (param $hi v128) (result v128)
+    (v128.xor
+      (i8x16.swizzle (local.get $lo) (v128.and (local.get $x) (i8x16.splat (i32.const 15))))
+      (i8x16.swizzle (local.get $hi) (i8x16.shr_u (local.get $x) (i32.const 4)))))
 
-  (func $square (param $x v128) (result v128)
-    (call $mul (local.get $x) (local.get $x)))
+  ;; Log base g. log(0) = 64 is a sentinel.
+  (func $log (param $x v128) (result v128)
+    (i8x16.swizzle (v128.const i8x16 64 0 1 4 2 8 5 10 3 14 9 7 6 13 11 12) (local.get $x)))
 
-  ;; x^254 is the multiplicative inverse for x != 0, and maps 0 to 0.
-  (func $reciprocal (param $x v128) (result v128)
-    (local $x2 v128) (local $x3 v128) (local $x12 v128) (local $x15 v128)
-    (local.set $x2 (call $square (local.get $x)))
-    (local.set $x3 (call $mul (local.get $x2) (local.get $x)))
-    (local.set $x12 (call $square (call $square (local.get $x3))))
-    (local.set $x15 (call $mul (local.get $x12) (local.get $x3)))
-    (call $mul (local.get $x2) (call $mul (local.get $x12)
-      (call $square (call $square (call $square (call $square (local.get $x15))))))))
+  ;; Multiply via the sum of logs. For sums 0..29, unsigned min with
+  ;; (sum - 15) mod 256 reduces modulo 15. Sentinel sums stay >= 16,
+  ;; so the swizzle returns zero. The table can include a linear output map.
+  (func $product (param $exp v128) (param $x v128) (param $y v128) (result v128)
+    (local $sum v128)
+    (local.set $sum (i8x16.add (local.get $x) (local.get $y)))
+    (i8x16.swizzle (local.get $exp)
+      (i8x16.min_u (local.get $sum) (i8x16.sub (local.get $sum) (i8x16.splat (i32.const 15))))))
 
-  (func $rol (param $x v128) (param $n i32) (result v128)
-    (v128.or (i8x16.shl (local.get $x) (local.get $n))
-             (i8x16.shr_u (local.get $x) (i32.sub (i32.const 8) (local.get $n)))))
+  ;; (a*z+b)^-1 = (a*z+t)/N, t = a+b, N = g^3*a^2 + b*t.
+  ;; For zero both numerator logs are sentinels, giving AES inverse(0) = 0.
+  (func $reciprocal (param $x v128) (param $az v128) (param $t v128) (result v128)
+    (local $a v128) (local $b v128) (local $logt v128) (local $norm v128) (local $inv v128)
+    (local.set $a (i8x16.shr_u (local.get $x) (i32.const 4)))
+    (local.set $b (v128.and (local.get $x) (i8x16.splat (i32.const 15))))
+    (local.set $logt (call $log (v128.xor (local.get $a) (local.get $b))))
+    (local.set $norm (v128.xor
+      (i8x16.swizzle (v128.const i8x16 0 8 6 14 11 3 13 5 10 2 12 4 1 9 7 15) (local.get $a))
+      (call $product (v128.const i8x16 1 2 4 8 3 6 12 11 5 10 7 14 15 13 9 1)
+        (call $log (local.get $b)) (local.get $logt))))
+    ;; 15 - log(N) when N != 0.
+    (local.set $inv (i8x16.swizzle
+      (v128.const i8x16 0 15 14 11 13 7 10 5 12 1 6 8 9 2 4 3) (local.get $norm)))
+    (v128.xor
+      (call $product (local.get $az) (call $log (local.get $a)) (local.get $inv))
+      (call $product (local.get $t) (local.get $logt) (local.get $inv))))
 
-  ;; F1 = AES ShiftRows after SubBytes.
+  ;; F1 = AES ShiftRows after SubBytes. The output tables map g^i*z and
+  ;; g^i back to AES bytes with the linear part of the AES affine map.
   (func $f1 (param $x v128) (result v128)
-    (local.set $x (call $reciprocal (local.get $x)))
-    (local.set $x (v128.xor
-      (v128.xor (local.get $x) (i8x16.splat (i32.const 0x63)))
-      (v128.xor
-        (v128.xor (call $rol (local.get $x) (i32.const 1)) (call $rol (local.get $x) (i32.const 2)))
-        (v128.xor (call $rol (local.get $x) (i32.const 3)) (call $rol (local.get $x) (i32.const 4))))))
+    (local.set $x (call $basis (local.get $x)
+      (v128.const i8x16 0x00 0x01 0x20 0x21 0x46 0x47 0x66 0x67 0x4c 0x4d 0x6c 0x6d 0x0a 0x0b 0x2a 0x2b)
+      (v128.const i8x16 0x00 0x3c 0xd5 0xe9 0x34 0x08 0xe1 0xdd 0xe5 0xd9 0x30 0x0c 0xd1 0xed 0x04 0x38)))
+    (local.set $x (v128.xor (i8x16.splat (i32.const 0x63)) (call $reciprocal (local.get $x)
+      (v128.const i8x16 0x52 0x3e 0x65 0x60 0x6c 0x5b 0x05 0x0c 0x37 0x5e 0x09 0x3b 0x69 0x57 0x32 0x52)
+      (v128.const i8x16 0x1f 0xb2 0xab 0x36 0xad 0x19 0x9d 0x9b 0xb4 0x84 0x06 0x2f 0x30 0x82 0x29 0x1f))))
     (i8x16.shuffle 0 5 10 15 4 9 14 3 8 13 2 7 12 1 6 11 (local.get $x) (local.get $x)))
 
+  ;; The inverse affine map is folded into the input tables instead.
   (func $unf1 (param $x v128) (result v128)
     (local.set $x (i8x16.shuffle 0 13 10 7 4 1 14 11 8 5 2 15 12 9 6 3 (local.get $x) (local.get $x)))
-    (call $reciprocal (v128.xor
-      (v128.xor (call $rol (local.get $x) (i32.const 1)) (call $rol (local.get $x) (i32.const 3)))
-      (v128.xor (call $rol (local.get $x) (i32.const 6)) (i8x16.splat (i32.const 5))))))
+    (local.set $x (call $basis (local.get $x)
+      (v128.const i8x16 0x47 0x1f 0xd8 0x80 0xdf 0x87 0x40 0x18 0x6f 0x37 0xf0 0xa8 0xf7 0xaf 0x68 0x30)
+      (v128.const i8x16 0x00 0x76 0x79 0x0f 0xf9 0x8f 0x80 0xf6 0x92 0xe4 0xeb 0x9d 0x6b 0x1d 0x12 0x64)))
+    (call $reciprocal (local.get $x)
+      (v128.const i8x16 0xa2 0x02 0xb8 0xdb 0xa0 0xba 0x63 0x7b 0x1a 0xd9 0x18 0x61 0xc3 0xc1 0x79 0xa2)
+      (v128.const i8x16 0x01 0x5c 0xe0 0x50 0x5d 0xbc 0xb0 0x0d 0xe1 0x0c 0xbd 0xec 0xed 0xb1 0x51 0x01)))
 
   ;; Rotate each 4-byte AES column by two rows.
   (func $half (param $x v128) (result v128)

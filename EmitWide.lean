@@ -1,3 +1,4 @@
+import Areion.Stream
 import Areion.Wide
 
 /-! Emit eight-state functions for the x86-64 two-pointer ABI.
@@ -35,13 +36,36 @@ def slot (w : Width) (g : Nat) (r : Reg) : Nat :=
   | .zero => 15
   | .u => 99  -- unused, will fail assembly
 
-def arithmetic (m : Mode) (w : Width) (rows : List Row) : IO Unit := do
+-- Keep all VAES-512 round constants live across batches. ZMM0..7
+-- hold data, 15 holds zero and 16..23 are used by the transpose.
+-- The narrower 256-bit state kernels can keep two constants, with
+-- register 14 available for the rest. Folded kernels use memory.
+def cache (m : Mode) (w : Width) (idx : Nat) : Option Nat :=
+  if m == .vaes512 then some (if idx < 7 then 8 + idx else 17 + idx)
+  else if w == .w256 && idx < 2 then some (12 + idx)
+  else none
+
+theorem cache_separate (m : Mode) (w : Width) :
+    let rs := (List.range constants.length).filterMap (cache m w)
+    rs.Nodup ∧ (rs.all fun r => if m == .vaes512 then
+      (8 ≤ r && r ≤ 14) || (24 ≤ r && r < 32)
+      else w == .w256 && 12 ≤ r && r < 14) = true := by
+  cases m <;> cases w <;> decide +kernel
+
+def preload (m : Mode) (w : Width) (rows : List Row) : IO Unit := do
   if !folded m w then emit "vpxor %xmm15, %xmm15, %xmm15"
   for row in rows do
-    let key := s!"Lwide_rc{constants.idxOf row.rc}(%rip)"
-    if !folded m w then
+    let idx := constants.idxOf row.rc
+    if let some r := cache m w idx then
       let load := if m == .vaes512 then "vmovdqa64" else "vmovdqa"
-      emit s!"{load} {key}, {m.vec}14"
+      emit s!"{load} Lwide_rc{idx}(%rip), {m.vec}{r}"
+
+def arithmetic (m : Mode) (w : Width) (rows : List Row) : IO Unit := do
+  for row in rows do
+    let idx := constants.idxOf row.rc
+    let key := s!"Lwide_rc{idx}(%rip)"
+    let cached := cache m w idx
+    if !folded m w && cached.isNone then emit s!"vmovdqa {key}, {m.vec}14"
     let ops := if m == .avx2 then row.ops else (Wide.expandRow row).ops
     for i in ops do
       let mnemonic := match i.op with
@@ -54,7 +78,7 @@ def arithmetic (m : Mode) (w : Width) (rows : List Row) : IO Unit := do
       for g in [:m.groups] do
         let reg := fun r => m.vec ++ toString (slot w g r)
         let src := match i.src with
-          | .key => if folded m w then key else reg .key
+          | .key => if folded m w then key else m.vec ++ toString (cached.getD 14)
           | .zero => if folded m w then "Lwide_zero(%rip)" else reg .zero
           | r => reg r
         if i.op == .imc then emit s!"{mnemonic} {src}, {reg i.dst}"
@@ -138,7 +162,10 @@ def routine (m : Mode) (w : Width) (dir : Direction) : IO Unit := do
   let name := (if w == .w256 then "areion256" else "areion512") ++
               (if dir == .inverse then "_inverse_x8" else "_x8")
   IO.println s!"\n.p2align 6\n.globl SYM({name})\nSYM({name}):"
+  Stream.wideStart .x86_vex name
   let (rows, out) := program .x86_vex w dir
+  preload m w rows
+  Stream.wideLoop name
   for i in [:(if m == .avx2 then 2 else 1)] do
     let transfer := match m with
       | .avx2 => fun load p => xmmIO load w p (4*i)
@@ -147,7 +174,10 @@ def routine (m : Mode) (w : Width) (dir : Direction) : IO Unit := do
     transfer true initial
     arithmetic m w rows
     transfer false out
+  IO.println "#ifndef AREION_MANY"
   emit "vzeroupper"
+  IO.println "#endif"
+  Stream.wideEnd .x86_vex name w
   emit "ret"
 
 def main (args : List String) : IO Unit := do

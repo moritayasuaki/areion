@@ -18,6 +18,28 @@ secrets out of these kernels. Lean checks the [round arithmetic](../Areion/Porta
 and [batch indexing](../Areion/Batch.lean) under the assumptions below.
 The generator, emitted GPU instructions and device runtime remain unverified.
 
+## Round schedule
+
+Each AES step issues all 16 table lookups before using the results. The
+round consumes each input before overwriting its registers and packs
+the four S-box bytes of each final-round column with three byte
+permutations. AMD uses a byte-selecting shift for each table offset
+and waits once per AES step. PTX uses a wide multiply-add for the
+address and three-input XORs for MixColumns.
+
+The table counts emitted instructions per round, including loop control
+and the branch. The baseline is the [previous generator](https://github.com/moritayasuaki/areion/blob/f12bdfe/gpu/generate.py).
+The two AMD byte selector constants are loaded once outside the loop.
+
+| Target | Areion-256 before → after | Areion-512 before → after |
+| --- | ---: | ---: |
+| AMD `gfx90a`, `gfx942` | 225 → 139 | 361 → 212 |
+| AMD `vmcnt(0)` waits included above | 8 → 2 | 12 → 3 |
+| NVIDIA PTX | 252 → 160 | 400 → 240 |
+
+PTX instructions can expand or combine during assembly. These static
+counts do not measure device throughput.
+
 ## Generate and check
 
 Run from the repository root with Python 3.9 or later.
@@ -28,7 +50,8 @@ python3 gpu/test.py
 ```
 
 The test interprets the arithmetic and table loads in the emitted round
-loops for one active thread. It checks both widths in both AMD sources
+loops for one active thread. It rejects AMD load results used before the
+matching wait and checks both widths in both AMD sources
 and the shared PTX against the zero and counting inputs in [draft-sakemi-areion-01, Appendix B](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).
 The simulator assumes input words already reside in registers. GPU launch,
 bounds masking, global input/output accesses, instruction scheduling and
@@ -75,7 +98,7 @@ ptxas -arch=sm_80 build/areion.ptx -o build/areion.cubin
 
 ### Assembler resource checks
 
-In the [CUDA 12.8 build](https://github.com/moritayasuaki/areion/actions/runs/49208361452/job/151381980812)
+For the **previous schedule**, in the [CUDA 12.8 build](https://github.com/moritayasuaki/areion/actions/runs/49208361452/job/151381980812)
 both kernels used zero bytes of stack and zero spill loads or stores on
 all seven targets. The register counts below are per thread. Compiler
 versions can change them. Device measurements are needed to evaluate

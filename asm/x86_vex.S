@@ -9,6 +9,12 @@
 .p2align 4
 .globl SYM(areion256)
 SYM(areion256):
+#ifdef AREION_MANY
+    movl $1, %edx
+Ltail_areion256:
+    testq %rdx, %rdx
+    jz Ldone_areion256
+#endif
     vmovdqu 0(%rsi), %xmm0
     vmovdqu 16(%rsi), %xmm1
     vpxor %xmm7, %xmm7, %xmm7
@@ -44,11 +50,24 @@ SYM(areion256):
     vaesenc %xmm0, %xmm4, %xmm0
     vmovdqu %xmm0, 0(%rdi)
     vmovdqu %xmm1, 16(%rdi)
+#ifdef AREION_MANY
+    addq $32, %rdi
+    addq $32, %rsi
+    decq %rdx
+    jnz Ltail_areion256
+Ldone_areion256:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion256_inverse)
 SYM(areion256_inverse):
+#ifdef AREION_MANY
+    movl $1, %edx
+Ltail_areion256_inverse:
+    testq %rdx, %rdx
+    jz Ldone_areion256_inverse
+#endif
     vmovdqu 0(%rsi), %xmm0
     vmovdqu 16(%rsi), %xmm1
     vpxor %xmm7, %xmm7, %xmm7
@@ -84,11 +103,24 @@ SYM(areion256_inverse):
     vaesenc %xmm1, %xmm4, %xmm1
     vmovdqu %xmm0, 0(%rdi)
     vmovdqu %xmm1, 16(%rdi)
+#ifdef AREION_MANY
+    addq $32, %rdi
+    addq $32, %rsi
+    decq %rdx
+    jnz Ltail_areion256_inverse
+Ldone_areion256_inverse:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion512)
 SYM(areion512):
+#ifdef AREION_MANY
+    movl $1, %edx
+Ltail_areion512:
+    testq %rdx, %rdx
+    jz Ldone_areion512
+#endif
     vmovdqu 0(%rsi), %xmm0
     vmovdqu 16(%rsi), %xmm1
     vmovdqu 32(%rsi), %xmm2
@@ -173,11 +205,24 @@ SYM(areion512):
     vmovdqu %xmm0, 16(%rdi)
     vmovdqu %xmm1, 32(%rdi)
     vmovdqu %xmm2, 48(%rdi)
+#ifdef AREION_MANY
+    addq $64, %rdi
+    addq $64, %rsi
+    decq %rdx
+    jnz Ltail_areion512
+Ldone_areion512:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion512_inverse)
 SYM(areion512_inverse):
+#ifdef AREION_MANY
+    movl $1, %edx
+Ltail_areion512_inverse:
+    testq %rdx, %rdx
+    jz Ldone_areion512_inverse
+#endif
     vmovdqu 0(%rsi), %xmm0
     vmovdqu 16(%rsi), %xmm1
     vmovdqu 32(%rsi), %xmm2
@@ -251,6 +296,13 @@ SYM(areion512_inverse):
     vmovdqu %xmm2, 16(%rdi)
     vmovdqu %xmm3, 32(%rdi)
     vmovdqu %xmm0, 48(%rdi)
+#ifdef AREION_MANY
+    addq $64, %rdi
+    addq $64, %rsi
+    decq %rdx
+    jnz Ltail_areion512_inverse
+Ldone_areion512_inverse:
+#endif
     ret
 
 .p2align 4

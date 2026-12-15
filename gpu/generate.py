@@ -63,65 +63,77 @@ def table_lines():
     return [", ".join(f"0x{x:08x}" for x in DATA[i:i+4]) for i in range(0, len(DATA), 4)]
 
 
-# Round schedule over 32-bit registers. State words occupy 0..15, rotated
-# outputs 16..31, the inner AES result 32..35, and column temporaries 36..40.
-# A T0 entry also contains the unmixed S-box value at bits 8..15.
-def aes(src, full, last=None):
+# Issue all 16 T0 lookups for ShiftRows before consuming any of them. This
+# frees the input registers for the result and needs just one AMD wait per AES.
+# Registers 40 and 41 are scratch. The output pointer starts at v42.
+def lookup(src, table):
     for col in range(4):
         for row in range(4):
-            yield "lookup", 36 + row, src + (col + row) % 4, 8 * row
-        yield "wait", 0, 0, 0
-        for row in range(4):
-            if last is not None:
-                yield "sbox", 40, 36 + row, 8 * row
-                yield "xor" if row else "mov", last + col, 40, 0
-            if row:
-                yield "rol", 40, 36 + row, 8 * row
-                yield "xor", full + col, 40, 0
-            else:
-                yield "mov", full + col, 36, 0
+            yield "lookup", table + 4 * col + row, src + (col + row) % 4, row
+    yield "wait", 0, 0, 0
+
+
+def mix(table, dst, key=None):
+    for i in range(4):
+        yield "mix", dst + i, table + 4 * i, None if key is None else key + i
+
+
+def last(table, dst):
+    # Each T0 entry contains the unmixed S-box byte at bits 8..15.
+    for i in range(4):
+        yield "last", dst + i, table + 4 * i, None
 
 
 def round_ops(bits):
     if bits == 256:
         # (a,b) -> (AES(AES(a) ^ RC) ^ b, Last(a))
-        yield from aes(0, 32, 20)
+        # Retain the first 16 lookups until b has been consumed.
+        yield from lookup(0, 8)
+        yield from mix(8, 0)
         for i in range(4):
-            yield "rc", 32 + i, i, 0
-        yield from aes(32, 16)
+            yield "rc", i, i, None
+        yield from lookup(0, 24)
+        yield from mix(24, 0, 4)
+        yield from last(8, 4)
     else:
         # (a,b,c,d) -> (AES(a) ^ b, AES(Last(c) ^ RC), AES(c) ^ d, Last(a))
-        yield from aes(0, 16, 28)
-        yield from aes(8, 24, 32)
+        # Consume d before writing Last(a), then consume b before writing
+        # the final AES result. Only Last(c) needs a separate state (16..19).
+        yield from lookup(8, 20)
+        yield from mix(20, 8, 12)
+        yield from last(20, 16)
         for i in range(4):
-            yield "rc", 32 + i, i, 0
-            yield "xor", 24 + i, 12 + i, 0
-        yield from aes(32, 20)
-    for i in range(4):
-        yield "xor", 16 + i, 4 + i, 0
-    for i in range(bits // 32):
-        yield "mov", i, 16 + i, 0
+            yield "rc", 16 + i, i, None
+        yield from lookup(0, 20)
+        yield from mix(20, 0, 4)
+        yield from last(20, 12)
+        yield from lookup(16, 20)
+        yield from mix(20, 4)
 
 
-def ptx_op(op, dst, src, shift):
+def ptx_op(op, dst, src, arg):
     d, s = f"%r{dst}", f"%r{src}"
     if op == "lookup":
-        yield f"bfe.u32 {d}, {s}, {shift}, 8;"
-        yield f"mul.wide.u32 %addr, {d}, 4;"
-        yield "add.u64 %addr, %table, %addr;"
+        yield f"bfe.u32 {d}, {s}, {8 * arg}, 8;"
+        yield f"mad.wide.u32 %addr, {d}, 4, %table;"
         yield f"ld.const.u32 {d}, [%addr];"
-    elif op == "sbox":
-        yield f"bfe.u32 {d}, {s}, 8, 8;"
-        if shift:
-            yield f"shl.b32 {d}, {d}, {shift};"
-    elif op == "rol":
-        yield f"shf.l.wrap.b32 {d}, {s}, {s}, {shift};"
-    elif op == "xor":
-        yield f"xor.b32 {d}, {d}, {s};"
+    elif op == "last":
+        # Select byte 1 from each adjacent pair, then combine low halves.
+        yield f"prmt.b32 %r40, {s}, %r{src+1}, 0x0051;"
+        yield f"prmt.b32 %r41, %r{src+2}, %r{src+3}, 0x0051;"
+        yield f"prmt.b32 {d}, %r40, %r41, 0x5410;"
+    elif op == "mix":
+        # 0x96 is the three-input XOR truth table.
+        yield f"shf.l.wrap.b32 %r40, %r{src+1}, %r{src+1}, 8;"
+        yield f"shf.l.wrap.b32 %r41, %r{src+2}, %r{src+2}, 16;"
+        yield f"lop3.b32 {d}, {s}, %r40, %r41, 0x96;"
+        yield f"shf.l.wrap.b32 %r40, %r{src+3}, %r{src+3}, 24;"
+        if arg is None:
+            yield f"xor.b32 {d}, {d}, %r40;"
+        else:
+            yield f"lop3.b32 {d}, {d}, %r40, %r{arg}, 0x96;"
     elif op == "rc":
         yield f"xor.b32 {d}, {d}, %rc{src};"
-    elif op == "mov":
-        yield f"mov.b32 {d}, {s};"
     elif op != "wait":
         raise ValueError(op)
 
@@ -132,7 +144,7 @@ def emit_ptx(bits):
 .visible .entry {name}(.param .u64 output, .param .u64 input, .param .u32 count)
 .reqntid 64, 1, 1
 {{
-    .reg .u32 %r<41>, %rc<4>, %round, %index, %block, %count;
+    .reg .u32 %r<42>, %rc<4>, %round, %index, %block, %count;
     .reg .u64 %in, %out, %table, %key, %addr;
     .reg .pred %p;
     ld.param.u32 %count, [count];
@@ -178,26 +190,32 @@ def ptx():
         emit_ptx(bits)
 
 
-def amd_op(op, dst, src, shift):
+def amd_op(op, dst, src, arg):
     d, s = f"v{dst}", f"v{src}"
     if op == "lookup":
-        yield f"v_bfe_u32 {d}, {s}, {shift}, 8"
-        yield f"v_lshlrev_b32 {d}, 2, {d}"
+        # SDWA selects the byte before shifting it to a dword offset.
+        yield f"v_lshlrev_b32_sdwa {d}, 2, {s} dst_unused:UNUSED_PAD src1_sel:BYTE_{arg}"
         yield f"global_load_dword {d}, {d}, s[8:9]"
     elif op == "wait":
         yield "s_waitcnt vmcnt(0)"
-    elif op == "sbox":
-        yield f"v_bfe_u32 {d}, {s}, 8, 8"
-        if shift:
-            yield f"v_lshlrev_b32 {d}, {shift}, {d}"
-    elif op == "rol":
-        yield f"v_alignbit_b32 {d}, {s}, {s}, {32-shift}"
-    elif op == "xor":
-        yield f"v_xor_b32 {d}, {d}, {s}"
+    elif op == "last":
+        # v_perm selects bytes 0..3 from its second source, 4..7 from its first.
+        yield f"v_perm_b32 v40, v{src+1}, {s}, s2"
+        yield f"v_perm_b32 v41, v{src+3}, v{src+2}, s2"
+        yield f"v_perm_b32 {d}, v41, v40, s3"
+    elif op == "mix":
+        yield f"v_alignbit_b32 v40, v{src+1}, v{src+1}, 24"
+        yield f"v_alignbit_b32 v41, v{src+2}, v{src+2}, 16"
+        yield f"v_xor_b32 {d}, {s}, v40"
+        yield f"v_alignbit_b32 v40, v{src+3}, v{src+3}, 8"
+        yield f"v_xor_b32 {d}, {d}, v41"
+        yield f"v_xor_b32 {d}, {d}, v40"
+        if arg is not None:
+            yield f"v_xor_b32 {d}, {d}, v{arg}"
     elif op == "rc":
+        if src == 0:
+            yield "s_waitcnt lgkmcnt(0)"
         yield f"v_xor_b32 {d}, s{12+src}, {d}"
-    elif op == "mov":
-        yield f"v_mov_b32 {d}, {s}"
     else:
         raise ValueError(op)
 
@@ -232,11 +250,12 @@ def emit_amd(bits, target):
     print(f"""    s_getpc_b64 s[8:9]
     s_add_u32 s8, s8, areion_data@rel32@lo+4
     s_addc_u32 s9, s9, areion_data@rel32@hi+12
+    s_mov_b32 s2, 0x00000501
+    s_mov_b32 s3, 0x05040100
     s_mov_b32 s10, 1024
     s_waitcnt vmcnt(0)
 .L{name}_round:
-    s_load_dwordx4 s[12:15], s[8:9], s10
-    s_waitcnt lgkmcnt(0)""")
+    s_load_dwordx4 s[12:15], s[8:9], s10""")
     for op in round_ops(bits):
         for line in amd_op(*op):
             print("    " + line)

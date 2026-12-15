@@ -11,6 +11,11 @@
 .p2align 4
 .globl SYM(areion256)
 SYM(areion256):
+#ifdef AREION_MANY
+    li a2, 1
+Ltail_areion256:
+    beqz a2, Ldone_areion256
+#endif
     vsetivli zero, 16, e8, m1, ta, ma
     vle8.v v0, (a1)
     addi t0, a1, 16
@@ -91,11 +96,23 @@ SYM(areion256):
     vse8.v v0, (a0)
     addi t0, a0, 16
     vse8.v v1, (t0)
+#ifdef AREION_MANY
+    addi a0, a0, 32
+    addi a1, a1, 32
+    addi a2, a2, -1
+    bnez a2, Ltail_areion256
+Ldone_areion256:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion256_inverse)
 SYM(areion256_inverse):
+#ifdef AREION_MANY
+    li a2, 1
+Ltail_areion256_inverse:
+    beqz a2, Ldone_areion256_inverse
+#endif
     vsetivli zero, 16, e8, m1, ta, ma
     vle8.v v0, (a1)
     addi t0, a1, 16
@@ -176,11 +193,23 @@ SYM(areion256_inverse):
     vse8.v v0, (a0)
     addi t0, a0, 16
     vse8.v v1, (t0)
+#ifdef AREION_MANY
+    addi a0, a0, 32
+    addi a1, a1, 32
+    addi a2, a2, -1
+    bnez a2, Ltail_areion256_inverse
+Ldone_areion256_inverse:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion512)
 SYM(areion512):
+#ifdef AREION_MANY
+    li a2, 1
+Ltail_areion512:
+    beqz a2, Ldone_areion512
+#endif
     vsetivli zero, 16, e8, m1, ta, ma
     vle8.v v0, (a1)
     addi t0, a1, 16
@@ -364,11 +393,23 @@ SYM(areion512):
     vse8.v v1, (t0)
     addi t0, a0, 48
     vse8.v v2, (t0)
+#ifdef AREION_MANY
+    addi a0, a0, 64
+    addi a1, a1, 64
+    addi a2, a2, -1
+    bnez a2, Ltail_areion512
+Ldone_areion512:
+#endif
     ret
 
 .p2align 4
 .globl SYM(areion512_inverse)
 SYM(areion512_inverse):
+#ifdef AREION_MANY
+    li a2, 1
+Ltail_areion512_inverse:
+    beqz a2, Ldone_areion512_inverse
+#endif
     vsetivli zero, 16, e8, m1, ta, ma
     vle8.v v0, (a1)
     addi t0, a1, 16
@@ -582,6 +623,13 @@ SYM(areion512_inverse):
     vse8.v v3, (t0)
     addi t0, a0, 48
     vse8.v v0, (t0)
+#ifdef AREION_MANY
+    addi a0, a0, 64
+    addi a1, a1, 64
+    addi a2, a2, -1
+    bnez a2, Ltail_areion512_inverse
+Ldone_areion512_inverse:
+#endif
     ret
 
 .p2align 4

@@ -9,6 +9,19 @@
 .p2align 6
 .globl SYM(areion256_x8)
 SYM(areion256_x8):
+#ifdef AREION_MANY
+    movl $8, %edx
+.globl SYM(areion256_many)
+SYM(areion256_many):
+    cmpq $8, %rdx
+    jb Ltail_areion256
+#endif
+    vpxor %xmm15, %xmm15, %xmm15
+    vmovdqa Lwide_rc0(%rip), %ymm12
+    vmovdqa Lwide_rc1(%rip), %ymm13
+#ifdef AREION_MANY
+Lbatch_areion256:
+#endif
     vmovdqu 16(%rsi), %xmm1
     vinserti128 $1, 48(%rsi), %ymm1, %ymm1
     vmovdqu 0(%rsi), %xmm0
@@ -26,12 +39,10 @@ SYM(areion256_x8):
     vinserti128 $1, %xmm9, %ymm10, %ymm10
     vmovdqu 192(%rsi), %xmm9
     vinserti128 $1, 224(%rsi), %ymm9, %ymm9
-    vpxor %xmm15, %xmm15, %xmm15
-    vmovdqa Lwide_rc0(%rip), %ymm14
-    vaesenc %ymm14, %ymm0, %ymm2
-    vaesenc %ymm14, %ymm3, %ymm5
-    vaesenc %ymm14, %ymm6, %ymm8
-    vaesenc %ymm14, %ymm9, %ymm11
+    vaesenc %ymm12, %ymm0, %ymm2
+    vaesenc %ymm12, %ymm3, %ymm5
+    vaesenc %ymm12, %ymm6, %ymm8
+    vaesenc %ymm12, %ymm9, %ymm11
     vaesenclast %ymm15, %ymm0, %ymm0
     vaesenclast %ymm15, %ymm3, %ymm3
     vaesenclast %ymm15, %ymm6, %ymm6
@@ -40,11 +51,10 @@ SYM(areion256_x8):
     vaesenc %ymm4, %ymm5, %ymm4
     vaesenc %ymm7, %ymm8, %ymm7
     vaesenc %ymm10, %ymm11, %ymm10
-    vmovdqa Lwide_rc1(%rip), %ymm14
-    vaesenc %ymm14, %ymm1, %ymm2
-    vaesenc %ymm14, %ymm4, %ymm5
-    vaesenc %ymm14, %ymm7, %ymm8
-    vaesenc %ymm14, %ymm10, %ymm11
+    vaesenc %ymm13, %ymm1, %ymm2
+    vaesenc %ymm13, %ymm4, %ymm5
+    vaesenc %ymm13, %ymm7, %ymm8
+    vaesenc %ymm13, %ymm10, %ymm11
     vaesenclast %ymm15, %ymm1, %ymm1
     vaesenclast %ymm15, %ymm4, %ymm4
     vaesenclast %ymm15, %ymm7, %ymm7
@@ -173,12 +183,37 @@ SYM(areion256_x8):
     vextracti128 $1, %ymm9, 224(%rdi)
     vmovdqu %xmm10, 208(%rdi)
     vextracti128 $1, %ymm10, 240(%rdi)
+#ifndef AREION_MANY
     vzeroupper
+#endif
+#ifdef AREION_MANY
+    addq $256, %rdi
+    addq $256, %rsi
+    subq $8, %rdx
+    cmpq $8, %rdx
+    jae Lbatch_areion256
+    vzeroupper
+    testq %rdx, %rdx
+    jnz Ltail_areion256
+#endif
     ret
 
 .p2align 6
 .globl SYM(areion256_inverse_x8)
 SYM(areion256_inverse_x8):
+#ifdef AREION_MANY
+    movl $8, %edx
+.globl SYM(areion256_inverse_many)
+SYM(areion256_inverse_many):
+    cmpq $8, %rdx
+    jb Ltail_areion256_inverse
+#endif
+    vpxor %xmm15, %xmm15, %xmm15
+    vmovdqa Lwide_rc1(%rip), %ymm13
+    vmovdqa Lwide_rc0(%rip), %ymm12
+#ifdef AREION_MANY
+Lbatch_areion256_inverse:
+#endif
     vmovdqu 16(%rsi), %xmm1
     vinserti128 $1, 48(%rsi), %ymm1, %ymm1
     vmovdqu 0(%rsi), %xmm0
@@ -196,7 +231,6 @@ SYM(areion256_inverse_x8):
     vinserti128 $1, %xmm9, %ymm10, %ymm10
     vmovdqu 192(%rsi), %xmm9
     vinserti128 $1, 224(%rsi), %ymm9, %ymm9
-    vpxor %xmm15, %xmm15, %xmm15
     vmovdqa Lwide_rc9(%rip), %ymm14
     vaesdeclast %ymm15, %ymm1, %ymm1
     vaesdeclast %ymm15, %ymm4, %ymm4
@@ -301,28 +335,26 @@ SYM(areion256_inverse_x8):
     vaesenc %ymm4, %ymm5, %ymm4
     vaesenc %ymm7, %ymm8, %ymm7
     vaesenc %ymm10, %ymm11, %ymm10
-    vmovdqa Lwide_rc1(%rip), %ymm14
     vaesdeclast %ymm15, %ymm1, %ymm1
     vaesdeclast %ymm15, %ymm4, %ymm4
     vaesdeclast %ymm15, %ymm7, %ymm7
     vaesdeclast %ymm15, %ymm10, %ymm10
-    vaesenc %ymm14, %ymm1, %ymm2
-    vaesenc %ymm14, %ymm4, %ymm5
-    vaesenc %ymm14, %ymm7, %ymm8
-    vaesenc %ymm14, %ymm10, %ymm11
+    vaesenc %ymm13, %ymm1, %ymm2
+    vaesenc %ymm13, %ymm4, %ymm5
+    vaesenc %ymm13, %ymm7, %ymm8
+    vaesenc %ymm13, %ymm10, %ymm11
     vaesenc %ymm0, %ymm2, %ymm0
     vaesenc %ymm3, %ymm5, %ymm3
     vaesenc %ymm6, %ymm8, %ymm6
     vaesenc %ymm9, %ymm11, %ymm9
-    vmovdqa Lwide_rc0(%rip), %ymm14
     vaesdeclast %ymm15, %ymm0, %ymm0
     vaesdeclast %ymm15, %ymm3, %ymm3
     vaesdeclast %ymm15, %ymm6, %ymm6
     vaesdeclast %ymm15, %ymm9, %ymm9
-    vaesenc %ymm14, %ymm0, %ymm2
-    vaesenc %ymm14, %ymm3, %ymm5
-    vaesenc %ymm14, %ymm6, %ymm8
-    vaesenc %ymm14, %ymm9, %ymm11
+    vaesenc %ymm12, %ymm0, %ymm2
+    vaesenc %ymm12, %ymm3, %ymm5
+    vaesenc %ymm12, %ymm6, %ymm8
+    vaesenc %ymm12, %ymm9, %ymm11
     vaesenc %ymm1, %ymm2, %ymm1
     vaesenc %ymm4, %ymm5, %ymm4
     vaesenc %ymm7, %ymm8, %ymm7
@@ -343,12 +375,34 @@ SYM(areion256_inverse_x8):
     vextracti128 $1, %ymm9, 224(%rdi)
     vmovdqu %xmm10, 208(%rdi)
     vextracti128 $1, %ymm10, 240(%rdi)
+#ifndef AREION_MANY
     vzeroupper
+#endif
+#ifdef AREION_MANY
+    addq $256, %rdi
+    addq $256, %rsi
+    subq $8, %rdx
+    cmpq $8, %rdx
+    jae Lbatch_areion256_inverse
+    vzeroupper
+    testq %rdx, %rdx
+    jnz Ltail_areion256_inverse
+#endif
     ret
 
 .p2align 6
 .globl SYM(areion512_x8)
 SYM(areion512_x8):
+#ifdef AREION_MANY
+    movl $8, %edx
+.globl SYM(areion512_many)
+SYM(areion512_many):
+    cmpq $8, %rdx
+    jb Ltail_areion512
+#endif
+#ifdef AREION_MANY
+Lbatch_areion512:
+#endif
     vmovdqu 48(%rsi), %xmm3
     vinserti128 $1, 112(%rsi), %ymm3, %ymm3
     vmovdqu 32(%rsi), %xmm2
@@ -714,12 +768,34 @@ SYM(areion512_x8):
     vextracti128 $1, %ymm13, 480(%rdi)
     vmovdqu %xmm14, 432(%rdi)
     vextracti128 $1, %ymm14, 496(%rdi)
+#ifndef AREION_MANY
     vzeroupper
+#endif
+#ifdef AREION_MANY
+    addq $512, %rdi
+    addq $512, %rsi
+    subq $8, %rdx
+    cmpq $8, %rdx
+    jae Lbatch_areion512
+    vzeroupper
+    testq %rdx, %rdx
+    jnz Ltail_areion512
+#endif
     ret
 
 .p2align 6
 .globl SYM(areion512_inverse_x8)
 SYM(areion512_inverse_x8):
+#ifdef AREION_MANY
+    movl $8, %edx
+.globl SYM(areion512_inverse_many)
+SYM(areion512_inverse_many):
+    cmpq $8, %rdx
+    jb Ltail_areion512_inverse
+#endif
+#ifdef AREION_MANY
+Lbatch_areion512_inverse:
+#endif
     vmovdqu 48(%rsi), %xmm3
     vinserti128 $1, 112(%rsi), %ymm3, %ymm3
     vmovdqu 32(%rsi), %xmm2
@@ -1045,7 +1121,19 @@ SYM(areion512_inverse_x8):
     vextracti128 $1, %ymm15, 480(%rdi)
     vmovdqu %xmm12, 432(%rdi)
     vextracti128 $1, %ymm12, 496(%rdi)
+#ifndef AREION_MANY
     vzeroupper
+#endif
+#ifdef AREION_MANY
+    addq $512, %rdi
+    addq $512, %rsi
+    subq $8, %rdx
+    cmpq $8, %rdx
+    jae Lbatch_areion512_inverse
+    vzeroupper
+    testq %rdx, %rdx
+    jnz Ltail_areion512_inverse
+#endif
     ret
 
 .p2align 6

@@ -15,9 +15,19 @@ jobs:
       - name: Exercise the second schedule on compatible hosts
         run: |
           case "$(uname -m)" in
-            arm64) make ARCH=arm64_base test ;;
+            arm64)
+              make ARCH=arm64_base test
+              make test-wide
+              make bench-env ENV_ARGS='--samples 3 --states 131072'
+              ;;
             x86_64) make ARCH="$(./build/x86-profile)" test test-wide ;;
           esac
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.arch == 'ARM64'
+        with:
+          name: language-timings-arm64-${{ matrix.os }}
+          path: build/arm64/arm64_x8/env*.csv
+          if-no-files-found: error
 
   lean:
     runs-on: ubuntu-24.04
@@ -60,24 +70,31 @@ jobs:
             test "$profile" = "$expected"
             qemu-x86_64 -cpu "$model" "./build/$profile/test"
           done
-      - name: Exercise x8 gates and kernels on emulated x86 models
+      - name: Exercise x8 and bulk kernels on emulated x86 models
         run: |
           make RUNNER="qemu-x86_64 -cpu Haswell" test-wide
           make RUNNER="qemu-x86_64 -cpu EPYC-Milan,+vaes" test-wide
-      - name: Run both Arm schedules under QEMU
+      - name: Run both Arm schedules, x8 and bulk under QEMU
         run: |
           for profile in arm64 arm64_base; do
             for model in cortex-a53 cortex-a72 neoverse-n1; do
               make ARCH="$profile" CC=aarch64-linux-gnu-gcc AR=aarch64-linux-gnu-ar \
-                LDFLAGS=-static RUNNER="qemu-aarch64 -cpu $model" test
+                LDFLAGS=-static RUNNER="qemu-aarch64 -cpu $model" test test-wide
             done
           done
-      - name: Run RV64 vector AES under QEMU
+      - name: Run RV64 scalar, x8 and bulk vector AES under QEMU
         run: |
           mkdir -p build/riscv64
           clang-18 --target=riscv64-linux-gnu -march=rv64gcv_zvkned -c asm/riscv64.S -o build/riscv64/areion.o
-          for test in test guards; do
-            riscv64-linux-gnu-gcc -static -O2 -Iinclude "tests/$test.c" build/riscv64/areion.o -o "build/riscv64/$test"
+          clang-18 --target=riscv64-linux-gnu -march=rv64gcv_zvkned -I. \
+            -DAREION_SCALAR='"asm/riscv64.S"' -DAREION_EIGHT='"asm/riscv64_x8.S"' \
+            -c asm/many.S -o build/riscv64/many.o
+          for test in test guards wide many; do
+            case "$test" in
+              test|guards) object=build/riscv64/areion.o ;;
+              wide|many) object=build/riscv64/many.o ;;
+            esac
+            riscv64-linux-gnu-gcc -static -O2 -Iinclude "tests/$test.c" "$object" -o "build/riscv64/$test"
             for bits in 128 256 512; do
               qemu-riscv64 -cpu rv64,v=true,vlen=$bits,zvkned=true "build/riscv64/$test"
             done
@@ -104,6 +121,7 @@ jobs:
           cc --version
           if [ -n "$(./build/x86-profile --wide)" ]; then
             make compare-wide
+            make ARCH=tuned WIDE=tuned bench-env
           else
             make tune
           fi
@@ -111,5 +129,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: paired-timings-x86_64-${{ matrix.os }}
-          path: build/x86*/compare-*.csv
+          path: |
+            build/x86*/compare-*.csv
+            build/tuned/tuned/env*.csv
           if-no-files-found: error

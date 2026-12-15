@@ -1,3 +1,4 @@
+import Areion.Stream
 import Areion.Safety
 
 /-! Emit assembler source for the register programs checked in Areion.Proof.
@@ -62,6 +63,7 @@ def routine (cpu : CPU) (w : Width) (dir : Direction) : IO Unit := do
   let name := (if w == .w256 then "areion256" else "areion512") ++
               (if dir == .inverse then "_inverse" else "")
   IO.println s!"\n.p2align 4\n.globl SYM({name})\nSYM({name}):"
+  Stream.scalarStart cpu name
   transfer cpu true (lanes w initial)
   match cpu with
   | .arm64 | .arm64_base => emit "movi v7.16b, #0"
@@ -83,6 +85,7 @@ def routine (cpu : CPU) (w : Width) (dir : Direction) : IO Unit := do
       emit "vle32.v v6, (t1)"
     for i in row.ops do emit (render cpu label i)
   transfer cpu false (lanes w out)
+  Stream.scalarEnd cpu name w
   emit "ret"
 
 def main (args : List String) : IO Unit := do
