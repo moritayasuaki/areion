@@ -11,6 +11,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        if: runner.arch == 'ARM64'
+        with:
+          go-version: '1.27.4'
+          cache: false
       - run: make test test-tune
       - name: Exercise the second schedule on compatible hosts
         run: |
@@ -112,6 +117,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libcurl4-openssl-dev libsqlite3-dev wabt
       - run: cargo install --locked --git https://github.com/moritayasuaki/risp --rev 5325c27771397a5d4dabbac9db8e749988c95fa0 risp-interpreter
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
       - run: make bench bench-wasm
       - name: Compare assembly with the pinned GMO reference
         run: |

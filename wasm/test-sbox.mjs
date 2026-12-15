@@ -2,7 +2,7 @@
 //   node wasm/test-sbox.mjs [wat2wasm]
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 // Add test-only entry points in memory, preserving the public module's ABI.
 const source = readFileSync(new URL('areion.wat', import.meta.url), 'utf8');
@@ -10,9 +10,10 @@ const wrappers = ['f1', 'unf1'].map(name =>
   `(func (export "${name}")
      (v128.store (i32.const 0) (call $${name} (v128.load (i32.const 0)))))`
 );
-const bytes = execFileSync(process.argv[2] ?? 'wat2wasm', ['-', '-o', '-'], {
-  input: source.slice(0, source.lastIndexOf(')')) + wrappers.join('\n') + ')',
-});
+// WABT versions on some Linux distributions reject "-o -".
+writeFileSync('build/test-sbox.wat', source.slice(0, source.lastIndexOf(')')) + wrappers.join('\n') + ')');
+execFileSync(process.argv[2] ?? 'wat2wasm', ['build/test-sbox.wat', '-o', 'build/test-sbox.wasm']);
+const bytes = readFileSync('build/test-sbox.wasm');
 const wasm = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
 const lanes = Buffer.from(wasm.memory.buffer, 0, 16);
 
