@@ -12,7 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        if: runner.arch == 'ARM64'
         with:
           go-version: '1.27.4'
           cache: false
@@ -23,16 +22,19 @@ jobs:
             arm64)
               make ARCH=arm64_base test
               make test-wide
-              make bench-env ENV_ARGS='--samples 3 --states 131072'
               ;;
             x86_64) make ARCH="$(./build/x86-profile)" test test-wide ;;
           esac
+      - name: Check all four language probes
+        run: |
+          if [ "$(uname -m)" != x86_64 ] || [ -n "$(./build/x86-profile --wide)" ]; then
+            make bench-env ENV_PYTHON=1 ENV_ARGS='--samples 4 --states 131072'
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: runner.arch == 'ARM64'
         with:
-          name: language-timings-arm64-${{ matrix.os }}
-          path: build/arm64/arm64_x8/env*.csv
-          if-no-files-found: error
+          name: language-timings-${{ matrix.os }}
+          path: build/*/*/env*.csv
+          if-no-files-found: warn
 
   lean:
     runs-on: ubuntu-24.04

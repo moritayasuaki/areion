@@ -16,10 +16,10 @@ data-dependent table lookups and must only process public test inputs.
 
 | Target | Requirements | Directions | Validation |
 | --- | --- | --- | --- |
-| Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4, fused and original schedules |
+| Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4, scalar, eight states and bulk |
 | x86-64 | AES-NI, System V ABI or macOS | Both | Linux CI and QEMU, AES-NI and optional VEX.128 |
 | x86-64 × 8 | AES-NI + AVX2, optional VAES and AVX-512F | Both | Native Linux CI, [eight-state benchmarks](bench/WIDE.md) |
-| RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
+| RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | Scalar, x8 and bulk under QEMU at VLEN 128, 256 and 512 |
 | WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
 | AMD GPU | CDNA 2 or 3, gfx90a or gfx942, wave64 | Forward | Assembled, linked, round loops simulated |
 | NVIDIA GPU | Ampere through Blackwell, PTX 7.0 | Forward | Assembled with ptxas, round loops simulated |
@@ -93,21 +93,48 @@ and [AMD manual](https://www.amd.com/content/dam/amd/en/documents/processor-tech
 Explicit profiles assume the target supports them. Arm and RISC-V builds
 also assume their listed ISA extensions are available.
 
-## Eight independent states on Intel and AMD
+## Process any number of independent states
+
+Use [areion_many.h](include/areion_many.h) for contiguous arrays. Run
+`make test-many` to build and check `build/<arch>/<wide>/libareion_many.a`.
+Link this archive alone. It includes the scalar, eight-state and count-based
+functions. The count is in **states**, each 32 or 64 bytes. The ranges must
+fit in the address space and be identical or disjoint. No alignment is
+required. A zero count allows null pointers.
+
+```c
+#include "areion_many.h"
+
+void permute_array(uint8_t *states, size_t count) {
+    areion256_many(states, states, count);
+}
+```
+
+The assembly processes groups of eight and a scalar tail in one call.
+Branch decisions use the public count and, on RISC-V, vector length.
+Default wide profiles are `arm64_x8`, `riscv64_x8` and `x86_avx2`.
+On x86 the bulk archive requires at least AES-NI and AVX2. For an older
+AES-NI processor use the original scalar archive.
+
+Run **`make bench-env`** to measure C, Rust and Go against the same assembly.
+Add `ENV_PYTHON=1` for Python with ctypes. The [language benchmark guide](bench/env/README.md)
+covers tuning, adding a caller and reading the results.
+
+## Eight independent states on Intel, AMD, Arm and RISC-V
 
 When eight inputs are ready together, use the separate
 [batch interface](include/areion_x8.h). Each call processes exactly eight
 consecutive states in the usual byte order. Supply 256 bytes per buffer
 for Areion-256 or 512 bytes for Areion-512. Buffers may be unaligned but
-must be identical or disjoint. Use the original functions for individual
-inputs and any remainder.
+must be identical or disjoint. The count-based interface above handles any remainder.
 
-On an x86-64 host with AES-NI, AVX2, Risp and Python, run `make tune-wide`.
+With Risp and Python installed, run `make tune-wide`.
 This builds and tests the ordinary single-state archive, compares compatible
 batch profiles with eight independent calls to those single-state functions,
-then builds and tests **`build/tuned/libareion_x8.a`**. No external reference
-is required. Run `make compare-wide` to include unchanged AES-NI and the
-pinned GMO vector API.
+then tests **`build/tuned/libareion_x8.a`** and
+**`build/tuned/tuned/libareion_many.a`**. No external reference
+is required. Run `make compare-wide` to include the pinned GMO vector
+API on Arm and x86, plus the original AES-NI functions on x86.
 See the [throughput report](bench/WIDE.md) for the method and raw samples.
 
 ```c
@@ -120,15 +147,18 @@ void permute_eight(uint8_t states[8 * 32]) {
 
 | Static build | Instructions and parallelism |
 | --- | --- |
+| `make wide WIDE=arm64_x8` | Eight 256-bit states or two groups of four 512-bit states share round constants and interleave AES rounds. |
+| `make wide WIDE=riscv64_x8` | Public gather and scatter offsets pack four states at VLEN 128, eight at VLEN 256 or higher. |
 | `make wide WIDE=x86_avx2` | AVX2 packs and splits 32-byte transfers. Four AES-NI chains run together, twice. |
 | `make wide WIDE=x86_vaes256` | Four YMM groups each process two independent states using VAES. |
 | `make wide WIDE=x86_vaes512` | Two ZMM groups each process four independent states using AVX-512F and VAES. |
 
-Static builds produce `build/<profile>/libareion_x8.a`. The host tuner
+Static builds produce `build/<profile>/libareion_x8.a`. On x86 the host tuner
 checks CPUID and OS-enabled vector state before testing each candidate.
 Its choices apply to the current host. Explicit builds and linked functions
 perform no runtime CPU check. The single-state ABI is unchanged.
-The VEX.128 single-state build also uses the new 512-bit inverse schedule.
+VAES-512 holds the round constants in registers across groups. The AVX2
+and VAES-256 routines cache two constants for Areion-256.
 
 ## Check the implementation
 
@@ -136,9 +166,9 @@ The VEX.128 single-state build also uses the new 512-bit inverse schedule.
 | --- | --- | --- |
 | `make test` | None | Published vectors, overlaps, canaries, guard pages, read-only input and round trips |
 | `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
-| `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
+| `make test-wasm` | WABT and Node.js | WebAssembly vectors, buffer layouts and exhaustive substitution checks |
 | `make test-gpu` | Python 3.9+ | Generate AMD and NVIDIA assembly and simulate their round loops |
-| `make test-wide` | Compatible x86-64 CPU | All supported x8 profiles, distinct lanes, alignments, round trips and guard pages |
+| `make test-wide` | Supported CPU | x8 and bulk, counts 0 to 257, alignments, round trips and guard pages |
 | `make test-tune` | Python 3.9+ | CPU feature decisions, timing thresholds and assembly selection |
 | `make test-risp` | Risp | Parser, median and threshold behavior |
 | `make verify` | All of the above | All checks on the current host |
@@ -169,6 +199,12 @@ Independent development checks used the
   on YMM and ZMM. It checks the AVX-512 shuffle layouts, logical byte coverage
   and disjoint offsets of all eight states under the batch contract. The CPU
   trace theorems below cover the single-state routines.
+* [Many](Areion/Many.lean) proves the decomposition into groups and a
+  tail, index coverage and bounds for a nonempty group in a fitting array.
+  [Arm](EmitArmWide.lean) checks scratch reuse, instruction order within
+  each lane and word offsets. [RISC-V](EmitRVWide.lean) checks the public
+  indices and proves that removing redundant forward copies preserves the
+  register result. [x86](EmitWide.lean) checks the constant registers.
 * [Safety](Areion/Safety.lean) proves the transfer plans touch exactly one
   state's bytes. A snapshot followed by writes preserves every byte outside
   the destination, including when the source and destination overlap.

@@ -242,4 +242,4 @@ test-wasm: build/areion.wasm
 	node wasm/test.mjs $<
 	node wasm/test-sbox.mjs "$(WAT2WASM)"
 
-verify: test test-tune test-wide check-asm test-risp test-gpu test-wasm
+verify: test test-tune test-env test-wide check-asm test-risp test-gpu test-wasm

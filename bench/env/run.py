@@ -121,6 +121,8 @@ def main():
             raise ValueError("use distinct batch sizes from 1 to 4096")
         if not 1 <= args.samples <= 1000 or not 1 <= args.states <= 10000000:
             raise ValueError("expected 1..1000 samples and 1..10000000 states")
+        if len(set(args.operations)) != len(args.operations):
+            raise ValueError("use distinct operations")
         rows = measure(args, probes, versions, batches)
         with tempfile.NamedTemporaryFile(mode="w", newline="", dir=args.output.parent, delete=False) as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
