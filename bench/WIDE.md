@@ -1,13 +1,17 @@
 # Areion on Intel and AMD
 
-**256-bit VAES won all four batch selections on both hosts.** On the Xeon,
-the 512-bit VAES kernels also beat the original assembly, with lower
-throughput than the 256-bit kernels. The EPYC runner exposed AVX2 and VAES
-but lacked AVX-512F. These are results for two machines, with no claim
-about other CPUs or sustained all-core use.
+**The tuner selected 256-bit VAES for 15 of 16 processor and operation
+combinations.** For Areion-512 forward on AMD EPYC 9V45, 512-bit VAES
+won with 3.58 ns per state, compared with 9.91 ns for AES-NI and 4.59 ns
+for 256-bit VAES. The EPYC 7763 runner lacked AVX-512F. These are
+single-threaded measurements on shared machines.
 
-The [tested revision](https://github.com/moritayasuaki/areion/tree/ff6e1495431839b4425fb541785bcf267b92d5ec)
-ran on 2026-12-14. The AES-NI baseline is the existing
+The [first runs](https://github.com/moritayasuaki/areion/tree/ff6e1495431839b4425fb541785bcf267b92d5ec)
+on 2026-12-14 covered the Xeon 6975P-C and EPYC 7763. The
+[second runs](https://github.com/moritayasuaki/areion/tree/d583cfdaa46544bcc6097e92578074c90dbd5466)
+on 2026-12-15 covered the Xeon Platinum 8573C and EPYC 9V45. Both
+revisions used identical assembly, probes and tuning algorithms.
+The AES-NI baseline is the existing
 [unmodified assembly](../asm/x86_64.S). The two other baselines are the
 current host-tuned single-state functions and the aligned direct vector API of
 [GMO's pinned reference](https://github.com/gmo-ierae/low-latency-crypto-areion/tree/acb39e182c1af215f2421ca2f88f5e8cf9ddcf13).
@@ -30,9 +34,17 @@ The other three single-state schedules are unchanged.
 | EPYC 7763 | 512 forward | 26.20 | 26.16 | 1.001× |
 | EPYC 7763 | 256 inverse | 40.14 | 40.17 | 0.999× |
 | EPYC 7763 | 512 inverse | 58.83 | 41.39 | 1.421× |
+| Xeon 8573C | 256 forward | 22.67 | 22.12 | 1.027× |
+| Xeon 8573C | 512 forward | 23.37 | 23.38 | 0.999× |
+| Xeon 8573C | 256 inverse | 31.72 | 31.70 | 1.000× |
+| Xeon 8573C | 512 inverse | 53.69 | 33.20 | 1.618× |
+| EPYC 9V45 | 256 forward | 19.89 | 20.23 | 0.990× |
+| EPYC 9V45 | 512 forward | 19.48 | 19.39 | 0.994× |
+| EPYC 9V45 | 256 inverse | 28.72 | 28.71 | 1.000× |
+| EPYC 9V45 | 512 inverse | 43.01 | 30.54 | 1.417× |
 
-The scalar tuner chose VEX.128 for 512 inverse on both hosts and 256
-forward on the Xeon. It kept AES-NI for the remaining functions.
+The scalar tuner chose VEX.128 for 512 inverse on all four hosts and 256
+forward on both Xeons. It kept AES-NI for the remaining functions.
 
 ## Eight-state throughput
 
@@ -79,6 +91,46 @@ include the full call overhead of the corresponding API.
 | VAES 256 | 512 forward | 6.91 | 14.17 | 2.051× | 2.053× | 2.027× |
 | VAES 256 | 256 inverse | 5.43 | 9.44 | 1.737× | 1.738× | 1.676× |
 | VAES 256 | 512 inverse | 6.79 | 27.60 | 4.062× | 2.567× | 4.048× |
+
+### Intel Xeon Platinum 8573C
+
+[Ubuntu 24.04, GCC 13.3.0](https://github.com/moritayasuaki/areion/actions/runs/49476800711/job/152310257109)
+· [Raw measurements](results/x8-xeon8573c.csv)
+
+| x8 kernel | Operation | x8 ns | AES-NI ns | vs AES-NI | vs tuned | vs GMO |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AVX2 | 256 forward | 5.10 | 5.82 | 1.137× | 1.045× | 1.053× |
+| AVX2 | 512 forward | 12.26 | 13.55 | 1.104× | 1.103× | 1.043× |
+| AVX2 | 256 inverse | 5.49 | 5.99 | 1.090× | 1.097× | 1.102× |
+| AVX2 | 512 inverse | 10.93 | 24.74 | 2.265× | 1.151× | 2.181× |
+| VAES 256 | 256 forward | 3.37 | 5.84 | 1.735× | 1.607× | 1.604× |
+| VAES 256 | 512 forward | 6.44 | 13.56 | 2.104× | 2.106× | 1.983× |
+| VAES 256 | 256 inverse | 4.23 | 6.04 | 1.426× | 1.455× | 1.436× |
+| VAES 256 | 512 inverse | 5.87 | 24.74 | 4.220× | 2.142× | 4.066× |
+| VAES 512 | 256 forward | 3.52 | 5.80 | 1.649× | 1.515× | 1.506× |
+| VAES 512 | 512 forward | 7.21 | 13.55 | 1.878× | 1.879× | 1.770× |
+| VAES 512 | 256 inverse | 4.46 | 6.05 | 1.354× | 1.366× | 1.351× |
+| VAES 512 | 512 inverse | 6.49 | 24.73 | 3.830× | 1.916× | 3.672× |
+
+### AMD EPYC 9V45
+
+[Ubuntu 26.04, GCC 15.2.0](https://github.com/moritayasuaki/areion/actions/runs/49476800711/job/152310256972)
+· [Raw measurements](results/x8-epyc9v45.csv)
+
+| x8 kernel | Operation | x8 ns | AES-NI ns | vs AES-NI | vs tuned | vs GMO |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AVX2 | 256 forward | 3.99 | 4.46 | 1.118× | 1.116× | 1.086× |
+| AVX2 | 512 forward | 8.39 | 9.93 | 1.184× | 1.189× | 1.145× |
+| AVX2 | 256 inverse | 4.60 | 6.03 | 1.299× | 1.306× | 1.274× |
+| AVX2 | 512 inverse | 7.64 | 18.97 | 2.497× | 1.419× | 2.432× |
+| VAES 256 | 256 forward | 2.73 | 4.40 | 1.608× | 1.617× | 1.549× |
+| VAES 256 | 512 forward | 4.59 | 9.89 | 2.158× | 2.153× | 2.084× |
+| VAES 256 | 256 inverse | 3.75 | 5.93 | 1.585× | 1.590× | 1.555× |
+| VAES 256 | 512 inverse | 4.58 | 18.94 | 4.146× | 2.380× | 4.066× |
+| VAES 512 | 256 forward | 3.01 | 4.44 | 1.475× | 1.477× | 1.414× |
+| VAES 512 | 512 forward | 3.58 | 9.91 | 2.766× | 2.771× | 2.679× |
+| VAES 512 | 256 inverse | 4.15 | 5.96 | 1.437× | 1.437× | 1.405× |
+| VAES 512 | 512 inverse | 4.81 | 19.26 | 4.041× | 2.318× | 3.931× |
 
 ## Reproduction and interpretation
 
