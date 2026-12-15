@@ -18,6 +18,7 @@ data-dependent table lookups and must only process public test inputs.
 | --- | --- | --- | --- |
 | Arm64 | Little-endian AArch64, AES, macOS or Linux | Both | Native Apple M4, fused and original schedules |
 | x86-64 | AES-NI, System V ABI or macOS | Both | Linux CI and QEMU, AES-NI and optional VEX.128 |
+| x86-64 × 8 | AES-NI + AVX2, optional VAES and AVX-512F | Both | Native Linux CI, [eight-state benchmarks](bench/WIDE.md) |
 | RISC-V | RV64GCV + Zvkned, VLEN ≥ 128, Linux ABI | Both | QEMU at VLEN 128, 256 and 512 |
 | WebAssembly | Standard SIMD, one exported memory, no imports | Both | Node.js |
 | AMD GPU | CDNA 2 or 3, gfx90a or gfx942, wave64 | Forward | Assembled, linked, round loops simulated |
@@ -92,6 +93,43 @@ and [AMD manual](https://www.amd.com/content/dam/amd/en/documents/processor-tech
 Explicit profiles assume the target supports them. Arm and RISC-V builds
 also assume their listed ISA extensions are available.
 
+## Eight independent states on Intel and AMD
+
+When eight inputs are ready together, use the separate
+[batch interface](include/areion_x8.h). Each call processes exactly eight
+consecutive states in the usual byte order. Supply 256 bytes per buffer
+for Areion-256 or 512 bytes for Areion-512. Buffers may be unaligned but
+must be identical or disjoint. Use the original functions for individual
+inputs and any remainder.
+
+On an x86-64 host with AES-NI, AVX2, Risp and Python, run `make tune-wide`.
+This builds and tests the ordinary single-state archive, compares compatible
+batch profiles with eight independent calls to those single-state functions,
+then builds and tests **`build/tuned/libareion_x8.a`**. No external reference
+is required. Run `make compare-wide` to include unchanged AES-NI and the
+pinned GMO vector API.
+See the [throughput report](bench/WIDE.md) for the method and raw samples.
+
+```c
+#include "areion_x8.h"
+
+void permute_eight(uint8_t states[8 * 32]) {
+    areion256_x8(states, states);
+}
+```
+
+| Static build | Instructions and parallelism |
+| --- | --- |
+| `make wide WIDE=x86_avx2` | AVX2 packs and splits 32-byte transfers. Four AES-NI chains run together, twice. |
+| `make wide WIDE=x86_vaes256` | Four YMM groups each process two independent states using VAES. |
+| `make wide WIDE=x86_vaes512` | Two ZMM groups each process four independent states using AVX-512F and VAES. |
+
+Static builds produce `build/<profile>/libareion_x8.a`. The host tuner
+checks CPUID and OS-enabled vector state before testing each candidate.
+Its choices apply to the current host. Explicit builds and linked functions
+perform no runtime CPU check. The single-state ABI is unchanged.
+The VEX.128 single-state build also uses the new 512-bit inverse schedule.
+
 ## Check the implementation
 
 | Command | Additional tools | What it checks |
@@ -100,12 +138,13 @@ also assume their listed ISA extensions are available.
 | `make check-asm` | Lean via [elan](https://github.com/leanprover/elan) | Proofs, axiom audit and exact regeneration of all CPU sources |
 | `make test-wasm` | WABT and Node.js | WebAssembly vectors and buffer layouts |
 | `make test-gpu` | Python 3.9+ | Generate AMD and NVIDIA assembly and simulate their round loops |
+| `make test-wide` | Compatible x86-64 CPU | All supported x8 profiles, distinct lanes, alignments, round trips and guard pages |
 | `make test-tune` | Python 3.9+ | CPU feature decisions, timing thresholds and assembly selection |
 | `make test-risp` | Risp | Parser, median and threshold behavior |
 | `make verify` | All of the above | All checks on the current host |
 
 Use `make regen` after changing [the register programs](Areion/Program.lean)
-or [the emitter](Emit.lean). The build pins Lean in `lean-toolchain` and
+or either emitter ([single](Emit.lean), [batch](EmitWide.lean)). The build pins Lean in `lean-toolchain` and
 requires no third-party Lean packages. The test vectors come from
 [Appendix B.1–B.2 of the paper](https://eprint.iacr.org/2023/794.pdf#page=47)
 and also appear in [draft-sakemi-areion-01](https://www.ietf.org/archive/id/draft-sakemi-areion-01.html#appendix-B).
@@ -121,9 +160,15 @@ Independent development checks used the
 * [Proof](Areion/Proof.lean) interprets each CPU register schedule and
   proves agreement with the specification for every input, width, direction
   and CPU. The proof includes register rotation, round-key order and
-  the intermediate substituted lanes at fused Arm round boundaries.
+  the intermediate representations used by the fused Arm forward rounds
+  and the x86 VEX 512-bit inverse.
   [Program](Areion/Program.lean) checks the RISC-V constant stride and the
   single round-key operand used for each folded VEX memory load.
+* [Wide](Areion/Wide.lean) proves that each modeled x8 output depends only
+  on its corresponding input, including the expanded inverse MixColumns
+  on YMM and ZMM. It checks the AVX-512 shuffle layouts, logical byte coverage
+  and disjoint offsets of all eight states under the batch contract. The CPU
+  trace theorems below cover the single-state routines.
 * [Safety](Areion/Safety.lean) proves the transfer plans touch exactly one
   state's bytes. A snapshot followed by writes preserves every byte outside
   the destination, including when the source and destination overlap.

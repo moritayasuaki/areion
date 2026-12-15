@@ -162,7 +162,7 @@ test-x8: wide $(LIB) build/x86-profile
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -Iinclude tests/wide.c $(WIDE_LIB) $(LIB) $(LDFLAGS) -o $(WIDE_DIR)/test-x8
 	$(RUNNER) ./$(WIDE_DIR)/test-x8
 
-test-wide: build/x86-profile
+test-wide: build/x86-profile $(LIB)
 	@set -eu; profiles=$$($(RUNNER) ./build/x86-profile --wide); \
 	if [ -z "$$profiles" ]; then echo "No compatible x8 profiles"; fi; \
 	for p in $$profiles; do $(MAKE) WIDE=$$p test-x8; done

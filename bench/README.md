@@ -1,5 +1,7 @@
 # Areion CPU comparison
 
+For eight independent states per call, see the [AVX2 and VAES throughput report](WIDE.md).
+
 Run `make compare` on an Arm64 AES or x86-64 AES-NI host with Git, a C11
 compiler and [Risp](https://github.com/moritayasuaki/risp). The first run
 fetches [GMO Cybersecurity by Ierae's C reference](https://github.com/gmo-ierae/low-latency-crypto-areion/tree/acb39e182c1af215f2421ca2f88f5e8cf9ddcf13)
@@ -38,7 +40,7 @@ run. Speedups use medians of paired ratios.
 [byte API pairs](results/m4-fused-bytes.csv). All measurements here are
 single-state latency. Frequencies and core placement were uncontrolled.
 
-## VEX.128 on Intel Xeon 6975P-C
+## Earlier VEX.128 on Intel Xeon 6975P-C
 
 On the [first native comparison run](https://github.com/moritayasuaki/areion/actions/runs/49208006217/job/151380849508)
 on 2026-12-14, the tuner selected VEX.128 for Areion-256 forward only.
@@ -60,7 +62,7 @@ about 1.9% faster on 512 forward. The other direct results were within
 in every pair, with median ratios from 1.07× to 1.19×. Both GMO comparisons
 timed the full VEX profile.
 
-## VEX.128 on AMD EPYC 7763
+## Earlier VEX.128 on AMD EPYC 7763
 
 The [AMD comparison job](https://github.com/moritayasuaki/areion/actions/runs/49208171798/job/151381375620)
 ran on 2026-12-14 using the same CPU assembly as the Xeon test. All four
@@ -101,10 +103,13 @@ Emulation supplies functional checks only.
 | Linked instructions through return | 256 | 256 inverse | 512 | 512 inverse |
 | --- | ---: | ---: | ---: | ---: |
 | AES-NI | 66 | 66 | 160 | 175 |
-| VEX.128 | 36 | 36 | 85 | 100 |
+| Earlier VEX.128 | 36 | 36 | 85 | 100 |
+| Updated VEX.128 | 36 | 36 | 85 | 74 |
 | Original RV64 | 93 | 93 | 201 | 231 |
 | Updated RV64 | 82 | 82 | 185 | 215 |
 
+The revised VEX.128 inverse uses 64 AES instructions, down from 90.
+See the [updated single-state and batch comparisons](WIDE.md).
 Counts exclude alignment and data. A lower instruction count alone
 does not predict latency on a given microarchitecture.
 
